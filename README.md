@@ -1,8 +1,8 @@
 # Folio
 
 [![Platform: Android](https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026%2B)-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
-[![Flutter](https://img.shields.io/badge/Flutter-3.47.0%2B-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
-[![Dart](https://img.shields.io/badge/Dart-3.13.0%2B-0175C2?logo=dart&logoColor=white)](https://dart.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-3.50.0%2B-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-3.14.0%2B-0175C2?logo=dart&logoColor=white)](https://dart.dev)
 [![Open Source](https://img.shields.io/badge/License-100%25%20Open%20Source-green.svg)](docs/dependencies.md)
 [![Privacy](https://img.shields.io/badge/Telemetry-Zero%20%2F%20100%25%20Offline-brightgreen)](docs/security.md)
 
@@ -78,7 +78,7 @@ Built exclusively with **open-source libraries** (MIT, BSD, Apache 2.0). Fully o
 
 The application follows a **Tier 2 Feature-First** architecture:
 
-- **Framework**: Flutter 3.47.0+ / Dart 3.13.0+
+- **Framework**: Flutter 3.50.0+ / Dart 3.14.0+
 - **State Management**: [Riverpod 3.4+](https://riverpod.dev) (`flutter_riverpod`)
 - **Navigation**: [GoRouter](https://pub.dev/packages/go_router)
 - **Local Database**: [sqflite](https://pub.dev/packages/sqflite) (SQLite with WAL mode)
@@ -107,13 +107,13 @@ lib/
 
 ## Prerequisites
 
-- **Flutter SDK**: `3.47.0` or higher (`flutter --version`)
-- **Dart SDK**: `3.13.0` or higher
+- **Flutter SDK**: `3.50.0` or higher (`flutter --version`)
+- **Dart SDK**: `3.14.0` or higher
 - **JDK**: JDK 17 for Android Gradle builds. Set `JAVA_HOME` or configure via:
   ```bash
   flutter config --jdk-dir <path-to-jdk-17>
   ```
-- **Android SDK**: `minSdk 26` (Android 8.0), `targetSdk 35` (Android 15), AGP 9.4.1, Gradle 9.8.0, Kotlin 2.4.10.
+- **Android SDK**: `minSdk 26` (Android 8.0), `targetSdk 35` (Android 15), AGP 9.4.1, Gradle 9.8.0, Kotlin 2.4.20.
 
 ---
 
@@ -183,16 +183,24 @@ This project defines two Gradle product flavors:
 
 ## Production Release
 
+Use `tool/build_release.ps1` for release builds. It runs the commands below, renames the outputs
+and writes a SHA-256 checksum file for each one (see [docs/release_process.md](docs/release_process.md) §9):
+
+```powershell
+.\tool\build_release.ps1 -Name <Name> -Target aab
+.\tool\build_release.ps1 -Name <Name> -Target apk
+```
+
 ### Build Split-ABI Release APKs
 ```bash
 flutter build apk --flavor prod --release \
-  --obfuscate --split-debug-info=build/symbols/android-prod/ --split-per-abi
+  --obfuscate --split-debug-info=build/symbols/android-prod-<version>-apk/ --split-per-abi
 ```
 
 ### Build Production App Bundle (AAB)
 ```bash
 flutter build appbundle --flavor prod --release \
-  --obfuscate --split-debug-info=build/symbols/android-prod/
+  --obfuscate --split-debug-info=build/symbols/android-prod-<version>/
 ```
 
 ---

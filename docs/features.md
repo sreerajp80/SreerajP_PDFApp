@@ -12,7 +12,7 @@ a feature, so you know what already exists.
 
 ## 1. App Overview & Description
 
-**Folio** (`pdfapp` / `in.sreerajp.pdfapp`) is an offline-first, open-source, privacy-focused Android application built with **Flutter** (3.47.0+) and **native Kotlin** (minSdk 26 / Android 8.0+). It serves as a comprehensive tool for viewing, navigating, searching, reading aloud (text-to-speech), selecting/copying text, annotating, reorganizing, watermarking, imposing (N-up and booklet), trimming, extracting data from, encrypting/decrypting, compressing, verifying digital signatures of, and printing PDF documents. Additionally, it functions as a system-wide PDF printer and content conversion hub for Android, allowing other applications to share images, plain text, or web content to be cleaned, saved, or printed as PDFs.
+**Folio** (`pdfapp` / `in.sreerajp.pdfapp`) is an offline-first, open-source, privacy-focused Android application built with **Flutter** (3.50.0+) and **native Kotlin** (minSdk 26 / Android 8.0+). It serves as a comprehensive tool for viewing, navigating, searching, reading aloud (text-to-speech), selecting/copying text, annotating, reorganizing, watermarking, imposing (N-up and booklet), trimming, extracting data from, encrypting/decrypting, compressing, verifying digital signatures of, and printing PDF documents. Additionally, it functions as a system-wide PDF printer and content conversion hub for Android, allowing other applications to share images, plain text, or web content to be cleaned, saved, or printed as PDFs.
 
 ### Key Architectural Principles & Hard Rules
 
@@ -65,6 +65,7 @@ a feature, so you know what already exists.
 - **Document Content Fingerprinting**: Unique SHA-256 content fingerprinting (`size:sha256`) ensuring document identity, annotations, bookmarks, and reading positions persist across file renaming or path relocation.
 - **Reading Position Persistence**: Automatically saves and restores last-read page number and viewing mode per document in a local SQLite database (`reading_positions` table).
 - **Recent Files Dashboard**: Home screen recents gallery detailing display name, page count, thumbnail/icon, and last-opened date. Features one-tap reopening, single-item deletion, bulk history clearing in Storage Settings, stale URI removal, and a "Find file" recovery dialog for files that can no longer be reopened. Rows are not pre-checked or marked: whether a file can still be opened is found out on tap, and a file that cannot be opened (deleted, replaced, or reached through a short-term link from another app) shows the recovery dialog with "Find file" and "Remove". Keeps the 30 most recently opened files.
+- **One entry per file**: when a file is changed by another app (same name, same place) and opened again, the Recent list shows it once, and it opens on page 1. The app matches entries by the file's place in shared storage (read from the opened file, no permission needed) or by the same link. Limits: files shared as streams (mail, chat apps) have no place to compare, so the same file shared again by a different route can still show twice; entries saved before this change are not merged automatically.
 
 ### 2.2 Search, Indic Phonetic & Sandhi Engine, and Text-to-Speech (TTS)
 

@@ -23,6 +23,22 @@ void main() {
       expect(doc.displayName, 'report.pdf');
       expect(doc.cachePath, '/cache/report.pdf');
       expect(doc.sizeBytes, 1024);
+      // No filePath sent (stream or older native code) -> null.
+      expect(doc.filePath, isNull);
+    });
+
+    test('reads the shared-storage path of a PDF when sent', () {
+      final content = IncomingContent.fromMap({
+        'kind': 'pdf',
+        'uri': 'content://doc/1',
+        'name': 'report.pdf',
+        'size': 1024,
+        'path': '/cache/report.pdf',
+        'filePath': '/storage/emulated/0/Download/report.pdf',
+      });
+
+      final doc = (content! as IncomingPdf).document;
+      expect(doc.filePath, '/storage/emulated/0/Download/report.pdf');
     });
 
     test('treats a payload with no kind as a PDF (pre-Phase-6 shape)', () {

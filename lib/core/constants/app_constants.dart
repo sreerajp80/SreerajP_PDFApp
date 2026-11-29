@@ -5,7 +5,7 @@ class AppConstants {
 
   // Database.
   static const String databaseName = 'pdfapp.db';
-  static const int databaseVersion = 5;
+  static const int databaseVersion = 6;
 
   // Table names (added per phase; keep the list here so it is easy to review).
   static const String tableMeta = 'meta';

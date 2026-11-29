@@ -16,6 +16,10 @@ import 'package:pdfapp/l10n/app_localizations.dart';
 /// camera plugin). If the camera cannot start — permission refused, no
 /// camera, or another app holds it — the screen says so and offers the app
 /// settings, instead of a black box (Hard Rule 6).
+///
+/// The scanner is used without a template, and its starting and error
+/// views are our own, so none of the package's built-in (six-language)
+/// texts are ever shown: every word here comes from our ARB files.
 class ScanCodeScreen extends StatefulWidget {
   const ScanCodeScreen({super.key});
 
@@ -28,15 +32,22 @@ class _ScanCodeScreenState extends State<ScanCodeScreen> {
   /// Long enough for the first-time permission prompt to be answered.
   static const _cameraStartLimit = Duration(seconds: 30);
 
+  /// QR codes only. The camera preset turns inverted (light-on-dark) codes
+  /// off; a code shown on a phone in dark mode can be inverted, so keep it on.
+  final ScannerController _scanner = ScannerController(
+    formats: const {BarcodeFormat.qrCode},
+    options: const ReaderOptions.camera().copyWith(tryInvert: true),
+  );
+
   bool _cameraReady = false;
   bool _cameraFailed = false;
   bool _handled = false;
-  int _attempt = 0;
   Timer? _startTimer;
 
   @override
   void initState() {
     super.initState();
+    _scanner.addListener(_onScannerState);
     _armStartTimer();
   }
 
@@ -50,23 +61,36 @@ class _ScanCodeScreenState extends State<ScanCodeScreen> {
   @override
   void dispose() {
     _startTimer?.cancel();
+    _scanner
+      ..removeListener(_onScannerState)
+      ..dispose();
     super.dispose();
   }
 
-  void _onControllerCreated(CameraController? controller, Exception? error) {
+  void _onScannerState() {
     if (!mounted) return;
-    if (controller == null || error != null) {
-      AppLogger.warning('Device sync: camera did not start.', error: error);
-      setState(() => _cameraFailed = true);
-      return;
+    final state = _scanner.value;
+    switch (state.status) {
+      case ScannerStatus.running:
+        _startTimer?.cancel();
+        if (!_cameraReady) setState(() => _cameraReady = true);
+      case ScannerStatus.error:
+        _startTimer?.cancel();
+        if (_cameraFailed) return;
+        AppLogger.warning(
+          'Device sync: camera did not start.',
+          error: state.error,
+        );
+        setState(() => _cameraFailed = true);
+      case ScannerStatus.idle || ScannerStatus.starting || ScannerStatus.paused:
+        break;
     }
-    _startTimer?.cancel();
-    setState(() => _cameraReady = true);
   }
 
-  void _onScan(Code code) {
-    final text = code.text;
-    if (_handled || !mounted || text == null || text.isEmpty) return;
+  void _onDetect(BarcodeCapture capture) {
+    if (_handled || !mounted || capture.barcodes.isEmpty) return;
+    final text = capture.barcodes.first.text;
+    if (text.isEmpty) return;
     final scanned = ScannedCode.parse(text);
     if (scanned is RejectedCode) {
       final l10n = AppLocalizations.of(context);
@@ -81,13 +105,17 @@ class _ScanCodeScreenState extends State<ScanCodeScreen> {
     context.pushReplacementNamed(AppRoute.receive.name, extra: scanned);
   }
 
-  void _retry() {
+  Future<void> _retry() async {
     setState(() {
       _cameraFailed = false;
       _cameraReady = false;
-      _attempt++;
     });
     _armStartTimer();
+    // Stop first: after the start limit the camera may still be "starting",
+    // and start() does nothing in that state.
+    await _scanner.stop();
+    if (!mounted) return;
+    await _scanner.start();
   }
 
   @override
@@ -98,7 +126,7 @@ class _ScanCodeScreenState extends State<ScanCodeScreen> {
       body: SafeArea(
         top: false,
         child: _cameraFailed
-            ? _CameraProblem(onRetry: _retry)
+            ? _CameraProblem(onRetry: () => unawaited(_retry()))
             : Column(
                 children: [
                   Padding(
@@ -109,18 +137,15 @@ class _ScanCodeScreenState extends State<ScanCodeScreen> {
                     ),
                   ),
                   Expanded(
-                    child: ReaderWidget(
-                      key: ValueKey(_attempt),
-                      codeFormat: Format.qrCode,
-                      onScan: _onScan,
-                      onControllerCreated: _onControllerCreated,
-                      // Only the camera. No gallery picker, camera switch or
-                      // flash buttons: they have no translated labels.
-                      showGallery: false,
-                      showToggleCamera: false,
-                      showFlashlight: false,
-                      tryInverted: true,
-                      scanDelay: const Duration(milliseconds: 400),
+                    // Only the camera, with no template: no gallery picker,
+                    // camera switch or flash buttons, and no package texts.
+                    child: BarcodeScanner(
+                      controller: _scanner,
+                      onDetect: _onDetect,
+                      placeholderBuilder: (_) =>
+                          const Center(child: CircularProgressIndicator()),
+                      errorBuilder: (_, _) =>
+                          _CameraProblem(onRetry: () => unawaited(_retry())),
                     ),
                   ),
                 ],

@@ -15,8 +15,8 @@ Read it before making any change. Follow the guidelines listed in `docs/GUIDELIN
 | Stores / channels | Google Play (App Bundle), signed split APKs for direct download |
 | Languages | English (`en`, template), Malayalam (`ml`), Sanskrit (`sa`) |
 | Package / org id | `in.sreerajp.pdfapp` |
-| Flutter SDK | 3.47.6 (stable) — `pubspec.yaml` requires `>=3.47.0` |
-| Dart SDK | 3.13.5 — `pubspec.yaml` requires `^3.13.0` |
+| Flutter SDK | 3.50.1 (stable) — `pubspec.yaml` requires `>=3.50.0` |
+| Dart SDK | 3.14.0 — `pubspec.yaml` requires `^3.14.0` |
 | State management | `flutter_riverpod` (Riverpod 3.4+) |
 | Navigation | `go_router` |
 | Database | `sqflite` (SQLite WAL mode) |

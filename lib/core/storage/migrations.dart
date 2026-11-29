@@ -5,7 +5,7 @@ import 'package:sqflite/sqflite.dart';
 /// Never modify a migration that has already shipped. Each entry is atomic
 /// (the runner wraps the whole upgrade in a transaction). Feature tables are
 /// added in later phases (v2 recents/positions, v3 annotations, v4 trust store,
-/// v5 saved signatures).
+/// v5 saved signatures, v6 recent file path).
 typedef Migration = Future<void> Function(DatabaseExecutor db);
 
 /// Map of schema version -> migration that brings the DB *to* that version.
@@ -15,6 +15,7 @@ const Map<int, Migration> migrations = {
   3: _v3AnnotationsTable,
   4: _v4TrustStoreTable,
   5: _v5SavedSignaturesTable,
+  6: _v6RecentFilePath,
 };
 
 /// v1 — schema baseline. A tiny `meta` table so the DB is never empty and the
@@ -144,4 +145,17 @@ Future<void> _v5SavedSignaturesTable(DatabaseExecutor db) async {
       created_at INTEGER NOT NULL
     );
   ''');
+}
+
+/// v6 — where a recent file lives in shared storage.
+///
+/// The content fingerprint stays the key (it says *what* the file is). The new
+/// nullable `file_path` says *where* it is, so a file changed by another app
+/// replaces its old Recent entry instead of adding a second one. Rows saved
+/// before v6, and files with no real path (mail or chat streams), keep `NULL`.
+Future<void> _v6RecentFilePath(DatabaseExecutor db) async {
+  await db.execute('ALTER TABLE recent_files ADD COLUMN file_path TEXT;');
+  await db.execute(
+    'CREATE INDEX idx_recent_files_file_path ON recent_files (file_path);',
+  );
 }

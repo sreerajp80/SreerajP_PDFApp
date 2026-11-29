@@ -54,18 +54,31 @@ class PdfRepository {
 
   /// Fingerprints the cached file, records/refreshes the recent entry, and
   /// returns the ref the viewer opens.
+  ///
+  /// An older entry for the same file location (same path in shared storage,
+  /// or same link) but different content is replaced, so a file changed by
+  /// another app shows once on Home and opens on page 1.
   Future<PdfDocumentRef> _prepare(OpenedDocument opened) async {
     final fingerprint = await Fingerprint.ofFile(opened.cachePath);
     final existing = await recentFilesDao.byFingerprint(fingerprint);
-    await recentFilesDao.upsert(
+    final filePath = opened.filePath ?? existing?.filePath;
+    var uri = await _uriToRemember(opened, existing);
+    if (uri == opened.uri && !opened.hasLastingAccess) {
+      uri =
+          await _lastingLinkAtSamePlace(fingerprint, opened.uri, filePath) ??
+          uri;
+    }
+    await recentFilesDao.upsertAtLocation(
       RecentFile(
         fingerprint: fingerprint,
-        uri: await _uriToRemember(opened, existing),
+        uri: uri,
         displayName: opened.displayName,
         sizeBytes: opened.sizeBytes,
         pageCount: existing?.pageCount,
         lastOpenedAt: DateTime.now(),
+        filePath: filePath,
       ),
+      uris: {opened.uri},
     );
     return PdfDocumentRef(
       fingerprint: fingerprint,
@@ -91,6 +104,32 @@ class PdfRepository {
     return await channel.hasLastingAccess(existing.uri)
         ? existing.uri
         : opened.uri;
+  }
+
+  /// A link that still works after a restart, taken from an older entry at the
+  /// same place (the entry about to be replaced), or null.
+  ///
+  /// A file changed by another app has a new fingerprint, so
+  /// [_uriToRemember] cannot see the old entry. If this open came through a
+  /// short "Open with" link, the old entry's lasting picker link would be lost
+  /// with it, and the entry could not reopen after a restart. That link points
+  /// to the same place, so it now opens the changed file.
+  Future<String?> _lastingLinkAtSamePlace(
+    String fingerprint,
+    String openedUri,
+    String? filePath,
+  ) async {
+    final older = await recentFilesDao.atLocation(
+      exceptFingerprint: fingerprint,
+      uris: {openedUri},
+      filePath: filePath,
+    );
+    for (final entry in older) {
+      if (entry.uri != openedUri && await channel.hasLastingAccess(entry.uri)) {
+        return entry.uri;
+      }
+    }
+    return null;
   }
 
   Future<List<RecentFile>> recents() => recentFilesDao.list();

@@ -38,6 +38,65 @@ class RecentFilesDao {
     await _trim();
   }
 
+  /// Older entries for the same place as a file with [exceptFingerprint]:
+  /// rows with a **different** fingerprint and the same [filePath] (when known)
+  /// or one of [uris]. These are exactly the rows [upsertAtLocation] replaces.
+  Future<List<RecentFile>> atLocation({
+    required String exceptFingerprint,
+    required Set<String> uris,
+    String? filePath,
+  }) async {
+    final match = _locationMatch(exceptFingerprint, uris, filePath);
+    final rows = await _db.query(
+      AppConstants.tableRecentFiles,
+      where: match.where,
+      whereArgs: match.args,
+      orderBy: 'last_opened_at DESC',
+    );
+    return rows.map(RecentFile.fromRow).toList();
+  }
+
+  /// Saves [file] as the one entry for its location, then refreshes the list.
+  ///
+  /// A file changed by another app has new content, so a new fingerprint and a
+  /// new row. To keep one entry per file, rows with a **different** fingerprint
+  /// at the same location are removed first: the same [RecentFile.filePath], or
+  /// one of [uris] (the links this file was opened or stored with). Their
+  /// reading positions go with them (FK cascade), so the changed file starts on
+  /// page 1. Rows with the same fingerprint are left to the normal upsert.
+  ///
+  /// Removing and saving happen in one transaction when [_db] is a whole
+  /// database, so a failure cannot leave the list half-updated.
+  Future<void> upsertAtLocation(
+    RecentFile file, {
+    Set<String> uris = const {},
+  }) async {
+    final match = _locationMatch(file.fingerprint, {
+      file.uri,
+      ...uris,
+    }, file.filePath);
+    Future<void> run(DatabaseExecutor db) async {
+      await db.delete(
+        AppConstants.tableRecentFiles,
+        where: match.where,
+        whereArgs: match.args,
+      );
+      await db.insert(
+        AppConstants.tableRecentFiles,
+        file.toRow(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
+
+    final db = _db;
+    if (db is Database) {
+      await db.transaction(run);
+    } else {
+      await run(db);
+    }
+    await _trim();
+  }
+
   /// Stores the page count once the document is opened.
   Future<void> setPageCount(String fingerprint, int pageCount) async {
     await _db.update(
@@ -60,6 +119,26 @@ class RecentFilesDao {
   /// Clears all recent files.
   Future<void> clearAll() async {
     await _db.delete(AppConstants.tableRecentFiles);
+  }
+
+  // The one "same place, different content" rule, shared by [atLocation] and
+  // [upsertAtLocation]. A NULL path never matches (NULL = NULL is not true in
+  // SQL), so two files with no known path are told apart by link only.
+  ({String where, List<Object?> args}) _locationMatch(
+    String exceptFingerprint,
+    Set<String> uris,
+    String? filePath,
+  ) {
+    final links = uris.toList();
+    final byLink = links.isEmpty
+        ? '0'
+        : 'uri IN (${List.filled(links.length, '?').join(', ')})';
+    return (
+      where: filePath == null
+          ? 'fingerprint != ? AND $byLink'
+          : 'fingerprint != ? AND ($byLink OR file_path = ?)',
+      args: [exceptFingerprint, ...links, ?filePath],
+    );
   }
 
   // Keeps the table bounded: delete everything past the newest N.

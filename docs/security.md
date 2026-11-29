@@ -92,7 +92,7 @@ cryptographic validation.
 | Document passwords | Password for an encrypted PDF | Memory only | Held briefly, never persisted, never logged, never in SharedPreferences |
 | Opened document copies | Copy of a picked PDF used for rendering | App cache (`cache/opened/`) | Private app sandbox; cleared by the user (Settings → Storage) or the OS (see §13, §17) |
 | Operation outputs | Merged / split / compressed PDF before the user saves it | App cache (`page_ops/`, extraction and printer folders) | Private app sandbox; cleared before the next operation and by the user |
-| Recent files | URI, display name, size, page count, last-opened time | sqflite `recent_files` | Private app database; user can clear from Settings |
+| Recent files | URI, display name, size, page count, last-opened time, shared-storage path (when known) | sqflite `recent_files` | Private app database; user can clear from Settings |
 | Reading positions | Page and zoom per document | sqflite `reading_positions` | Private app database; removed with its recent-file row |
 | Annotations | Highlights, notes, ink, bookmarks | sqflite `annotations` | Private app database; user can delete per mark or per file |
 | Trust store certificates | User-trusted signing certificates (DER) | sqflite `trust_store` | Added only after explicit user confirmation; user can remove |
@@ -119,6 +119,10 @@ cryptographic validation.
 - All file access goes through the **Storage Access Framework** and "Open with" / share intents.
 - The app takes **persistable URI permissions** to remember recent documents. It copies document
   content to a private cache directory for rendering.
+- To keep one Recent entry per file, the app reads the shared-storage path of a file it has
+  just opened (through the open file descriptor, `/proc/self/fd`) and stores it in the private
+  database. No permission is needed for this. The path is only compared; it is never used to
+  open or list files, and it is never logged. Streams and cloud files give no path.
 - Saving a result uses `ACTION_CREATE_DOCUMENT`, so the user picks the destination.
 - A signature picture is imported with `ACTION_OPEN_DOCUMENT` (images only) and read-only,
   one-time access: no persistable permission is taken. The bytes are copied once to the cache,

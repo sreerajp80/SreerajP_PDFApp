@@ -1176,7 +1176,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
       passwordProvider: _passwordProvider,
       params: PdfViewerParams(
         backgroundColor: theme.scaffoldBackgroundColor,
-        layoutPages: layoutFor(
+        layoutStrategy: layoutFor(
           _viewMode,
           isWideOrFoldable: isWideOrFoldable,
           hingeGap: hingeGap,

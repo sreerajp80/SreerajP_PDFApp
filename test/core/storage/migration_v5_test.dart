@@ -30,8 +30,7 @@ void main() {
     final db = await appDb.open();
 
     expect(await tableNames(db), contains(AppConstants.tableSavedSignatures));
-    expect(await db.getVersion(), 5);
-    expect(AppConstants.databaseVersion, 5);
+    expect(await db.getVersion(), AppConstants.databaseVersion);
 
     await appDb.close();
   });

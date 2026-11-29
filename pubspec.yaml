@@ -3,11 +3,11 @@ description: "Folio — an offline Android app for everything PDF."
 publish_to: 'none'
 
 # version/build. Keep in sync with assets/config/app_config.json (ConfigService checks this).
-version: 2.8.6+33
+version: 2.8.9+36
 
 environment:
-  sdk: ^3.13.0
-  flutter: ">=3.47.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
@@ -18,11 +18,11 @@ dependencies:
   cupertino_icons: ^2.0.0
 
   # State management (one pattern for the whole app).
-  flutter_riverpod: ^3.4.3
+  flutter_riverpod: ^3.5.0
   # Navigation (centralized routes).
-  go_router: ^18.0.2
+  go_router: ^18.1.4
   # Local database.
-  sqflite: ^2.4.1
+  sqflite: ^2.4.6
   path: ^1.9.0
   path_provider: ^2.1.5
   # Non-secret settings.
@@ -34,21 +34,21 @@ dependencies:
   # Locale-sensitive formatting + l10n.
   intl: ^0.20.2
   # PDF rendering (pdfium). MIT — open-source rule.
-  pdfrx: ^2.6.5
+  pdfrx: ^3.2.0
   # SHA-256 for the content fingerprint (file identity = size + hash).
-  crypto: ^3.0.6
+  crypto: ^3.0.8
   # Grapheme-cluster splitting for complex-script search (Malayalam/Sanskrit).
   characters: ^1.4.0
   # Unicode NFC normalization for complex-script search. MIT — open-source rule.
   # architecture.md §6.1 named this the fallback to native ICU; we take it so the
   # fold and its index map stay in one testable pure-Dart pass (see the plan).
-  unorm_dart: ^0.3.2
+  unorm_dart: ^0.3.4
   # Text-to-speech (English + Malayalam). MIT — open-source rule.
   flutter_tts: ^4.2.5
-  material_ui: ^1.5.0
-  cupertino_ui: ^1.1.1
+  material_ui: ^1.11.1
+  cupertino_ui: ^1.1.7
   qr_flutter: ^4.1.0
-  flutter_zxing: ^3.1.1
+  flutter_zxing: ^4.0.0
   cryptography: ^2.9.0
 
 dev_dependencies:
@@ -56,7 +56,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   # Runs sqflite on the test host (Windows/CI) for database tests.
-  sqflite_common_ffi: ^2.3.4
+  sqflite_common_ffi: ^2.4.7
 
 flutter:
   uses-material-design: true

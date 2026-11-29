@@ -2,6 +2,8 @@
 ///
 /// Keyed to the content [fingerprint]. [uri] is the persistable identity used to
 /// reopen; [pageCount] is null until the file has been opened at least once.
+/// [filePath] is where the file lives in shared storage, when known (schema v6);
+/// it keeps one entry per file location when the file's content changes.
 class RecentFile {
   const RecentFile({
     required this.fingerprint,
@@ -10,6 +12,7 @@ class RecentFile {
     required this.sizeBytes,
     required this.lastOpenedAt,
     this.pageCount,
+    this.filePath,
   });
 
   final String fingerprint;
@@ -18,6 +21,7 @@ class RecentFile {
   final int sizeBytes;
   final int? pageCount;
   final DateTime lastOpenedAt;
+  final String? filePath;
 
   factory RecentFile.fromRow(Map<String, Object?> row) => RecentFile(
     fingerprint: row['fingerprint']! as String,
@@ -28,6 +32,7 @@ class RecentFile {
     lastOpenedAt: DateTime.fromMillisecondsSinceEpoch(
       (row['last_opened_at']! as num).toInt(),
     ),
+    filePath: row['file_path'] as String?,
   );
 
   Map<String, Object?> toRow() => {
@@ -37,5 +42,6 @@ class RecentFile {
     'size_bytes': sizeBytes,
     'page_count': pageCount,
     'last_opened_at': lastOpenedAt.millisecondsSinceEpoch,
+    'file_path': filePath,
   };
 }

@@ -15,6 +15,7 @@ class OpenedDocument {
     required this.sizeBytes,
     required this.cachePath,
     this.hasLastingAccess = false,
+    this.filePath,
   });
 
   final String uri;
@@ -26,12 +27,21 @@ class OpenedDocument {
   /// with "Open PDF" have it; most "Open with" files do not.
   final bool hasLastingAccess;
 
+  /// Where the file lives in shared storage (e.g. `/storage/emulated/0/...`),
+  /// or null when it is not known (mail and chat streams, cloud files).
+  ///
+  /// The same file gets a different [uri] from each app, so this is what tells
+  /// two Recent entries apart. It is only compared, never used to open a file,
+  /// and never logged.
+  final String? filePath;
+
   static OpenedDocument fromMap(Map<Object?, Object?> map) => OpenedDocument(
     uri: map['uri']! as String,
     displayName: map['name']! as String,
     sizeBytes: (map['size']! as num).toInt(),
     cachePath: map['path']! as String,
     hasLastingAccess: map['persisted'] as bool? ?? false,
+    filePath: map['filePath'] as String?,
   );
 }
 

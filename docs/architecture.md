@@ -253,7 +253,7 @@ crashing silently.
 | 3 | Global error boundaries | `FlutterError.onError`, `PlatformDispatcher.instance.onError` (both log through `AppLogger`), release `ErrorWidget.builder` → `SafeErrorFallback` (localized message) |
 | 4 | FFI / platform binding init | N/A — Android only, no FFI |
 | 5 | Secure storage / key bootstrap | N/A — the app stores no secrets |
-| 6 | `AppDatabase().open()` | Opens and migrates to schema v5 |
+| 6 | `AppDatabase().open()` | Opens and migrates to schema v6 |
 | 7 | `SharedPreferences.getInstance()` + `ConfigService().loadAndVerify()` | Preferences (incl. saved language) + About config |
 | 8 | `pdfrxFlutterInitialize()` | PDF engine; failure is logged and the viewer shows its own error |
 | 9 | `AppLifecycleService(database: …).init()` + `cleanUpPreviousSession()` | Lifecycle observer; removes stale working files (older than 24 h) left by an earlier session, before any document opens |
@@ -379,7 +379,7 @@ Full rules are in [security.md](security.md). In summary:
 
 ### Current Schema Version
 
-SQLite schema version: **5**. Migrations are append-only, run inside a transaction via
+SQLite schema version: **6**. Migrations are append-only, run inside a transaction via
 `AppDatabase`, and live in `lib/core/storage/migrations.dart`.
 
 | Version | Change Summary |
@@ -389,10 +389,14 @@ SQLite schema version: **5**. Migrations are append-only, run inside a transacti
 | 3 | `annotations` — overlay layer: fingerprint + page + position + type + JSON payload (Phase 5) |
 | 4 | `trust_store` — user-added signing certificates (Phase 7) |
 | 5 | `saved_signatures` — the user's saved signature pictures (file name + size; PNG in private files `my_signatures/`) |
+| 6 | `recent_files.file_path` — where a recent file lives in shared storage (nullable), so a changed file keeps one Recent entry |
 
 **File identity = content fingerprint** (file size + SHA-256), with the persisted URI as a fast
 path, so reading positions, bookmarks, and overlay annotations survive move / rename / re-pick.
 A modified file is treated as a **new document** — old positions and annotations are not applied.
+The Recent list keeps **one entry per file location**: when a file at the same shared-storage
+path (or the same link) opens with new content, the older entry and its reading position are
+replaced, so the changed file shows once and opens on page 1.
 
 ### Core Models Or Entities
 
@@ -423,6 +427,7 @@ A modified file is treated as a **new document** — old positions and annotatio
 | Table | Indexed Columns | Reason |
 |---|---|---|
 | `recent_files` | `last_opened_at DESC` | Home lists newest first |
+| `recent_files` | `file_path` | Find the older entry for the same file location |
 | `annotations` | `fingerprint, page` | Load marks for the visible page |
 | `trust_store` | `added_at DESC` | Manage-certificates screen lists newest first |
 
@@ -522,7 +527,7 @@ Wrapped by Dart classes in `lib/core/platform/`:
   `AppFlavorConfig` (`lib/app/config/app_flavor_config.dart`).
 - Obfuscation: enabled for prod release — symbols in `build/symbols/android-prod-<version>/`,
   archived outside the repo ([release_process.md](release_process.md) §6.1).
-- Toolchain: Java 17, AGP 9.4.1, Gradle 9.8.0, Kotlin Gradle Plugin 2.4.10 (built-in Kotlin off), Impeller default.
+- Toolchain: Java 17, AGP 9.4.1, Gradle 9.8.0, Kotlin Gradle Plugin 2.4.20 (built-in Kotlin off), Impeller default.
 
 ### Target Platforms And Distribution
 

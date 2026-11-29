@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import android.system.Os
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -622,7 +623,27 @@ class MainActivity : FlutterActivity() {
             "size" to cacheFile.length(),
             "path" to cacheFile.absolutePath,
             "persisted" to hasLastingAccess(uri),
+            "filePath" to sharedStoragePathOf(uri),
         )
+    }
+
+    /**
+     * Where the file behind [uri] lives in shared storage, or null when that is not known.
+     *
+     * The same file reaches us with a different `content://` link from each app, so links
+     * cannot tell two Recent entries apart. We open the link (read only) and ask Linux
+     * where the open file points (`/proc/self/fd/<n>`). Streams (mail, chat apps) and
+     * cloud files give no real path; then this returns null.
+     *
+     * The path is only compared, to keep one Recent entry per file. It is never used to
+     * open or list files (scoped storage), and it is never logged.
+     */
+    private fun sharedStoragePathOf(uri: Uri): String? = try {
+        contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+            normalizeSharedStoragePath(Os.readlink("/proc/self/fd/${pfd.fd}"))
+        }
+    } catch (_: Exception) {
+        null
     }
 
     /**
