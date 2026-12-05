@@ -35,6 +35,7 @@ import 'package:pdfapp/features/sign_document/presentation/signature_pad_screen.
 import 'package:pdfapp/features/signature/presentation/signatures_screen.dart';
 import 'package:pdfapp/features/signature/presentation/trust_store_screen.dart';
 import 'package:pdfapp/features/viewer/domain/pdf_document_ref.dart';
+import 'package:pdfapp/features/viewer/presentation/all_recents_screen.dart';
 import 'package:pdfapp/features/viewer/presentation/home_screen.dart';
 import 'package:pdfapp/features/viewer/presentation/viewer_screen.dart';
 
@@ -42,6 +43,7 @@ import 'package:pdfapp/features/viewer/presentation/viewer_screen.dart';
 /// `context.goNamed` / `context.pushNamed` so paths stay in one place.
 enum AppRoute {
   home,
+  recents,
   viewer,
   settings,
   appearance,
@@ -79,6 +81,7 @@ enum AppRoute {
 extension AppRoutePath on AppRoute {
   String get path => switch (this) {
     AppRoute.home => '/',
+    AppRoute.recents => '/recents',
     AppRoute.viewer => '/viewer',
     AppRoute.settings => '/settings',
     AppRoute.appearance => '/appearance',
@@ -115,7 +118,8 @@ extension AppRoutePath on AppRoute {
 }
 
 /// The app's router. The Viewer route takes the [PdfDocumentRef] to open via
-/// `extra` (Phase 1); the Import route takes the shared [IncomingContent] to
+/// `extra` (Phase 1), plus an optional `listen=1` query parameter that starts
+/// read aloud once the document is ready (Home's Listen button); the Import route takes the shared [IncomingContent] to
 /// turn into a PDF (Phase 6).
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoute.home.path,
@@ -126,10 +130,18 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const HomeScreen(),
     ),
     GoRoute(
+      name: AppRoute.recents.name,
+      path: AppRoute.recents.path,
+      builder: (context, state) => const AllRecentsScreen(),
+    ),
+    GoRoute(
       name: AppRoute.viewer.name,
       path: AppRoute.viewer.path,
-      builder: (context, state) =>
-          ViewerScreen(docRef: state.extra! as PdfDocumentRef),
+      builder: (context, state) => ViewerScreen(
+        docRef: state.extra! as PdfDocumentRef,
+        startListening:
+            state.uri.queryParameters[ViewerScreen.listenParam] == '1',
+      ),
     ),
     GoRoute(
       name: AppRoute.settings.name,

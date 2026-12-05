@@ -452,21 +452,6 @@ class PdfBoxChannel {
     }
   }
 
-  /// True when [text] can be written into a PDF at all. Lets the UI warn before
-  /// the user commits to a save, rather than failing at the end.
-  Future<bool> canWriteTextToPdf(String text) async {
-    try {
-      final result = await _method.invokeMethod<bool>('canWriteTextToPdf', {
-        'text': text,
-      });
-      return result ?? false;
-    } on PlatformException {
-      return false;
-    } on MissingPluginException {
-      return false;
-    }
-  }
-
   // --- Smart Margin Trimming & Foldable Booklet Imposition (Feature 2.7) ---
 
   /// Crops blank margins from pages in [path] and writes to [outputPath].

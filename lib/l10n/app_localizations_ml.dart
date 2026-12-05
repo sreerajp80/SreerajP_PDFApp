@@ -16,14 +16,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get titleHome => 'ഗ്രന്ഥം';
 
   @override
-  String get bodyHomeEmpty =>
-      'ഇതുവരെ പി.ഡി.എഫ്. ഒന്നും തുറന്നിട്ടില്ല. ഫയലുകൾ തുറക്കൽ അടുത്ത ഘട്ടത്തിൽ വരും.';
-
-  @override
   String get titleSettings => 'ക്രമീകരണങ്ങൾ';
-
-  @override
-  String get labelSettingsTheme => 'തീം';
 
   @override
   String get labelThemeSystem => 'സിസ്റ്റം';
@@ -45,9 +38,6 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get labelOpenSettings => 'ക്രമീകരണങ്ങൾ';
-
-  @override
-  String get labelOpenAbout => 'കുറിച്ച്';
 
   @override
   String get labelOpenPdf => 'പി.ഡി.എഫ്. തുറക്കുക';
@@ -110,12 +100,6 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get labelPageFit => 'താൾ ക്രമീകരണം';
-
-  @override
-  String get labelZoomIn => 'വലുതാക്കുക';
-
-  @override
-  String get labelZoomOut => 'ചെറുതാക്കുക';
 
   @override
   String get labelResetZoom => 'സൂം പുനഃക്രമീകരിക്കുക';
@@ -194,9 +178,6 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get descLargeFileWarning =>
       'ഇത് വലിയ പി.ഡി.എഫ്. ആണ്, അതിനാൽ സുഗമമായ വായനയ്ക്കായി ഒരു താൾ വീതം തുറക്കുന്നു.';
-
-  @override
-  String get labelLoadingPdf => 'തുറക്കുന്നു…';
 
   @override
   String get labelYes => 'അതെ';
@@ -288,36 +269,16 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
-  String descSearchLimitReached(int count) {
-    return 'ആദ്യത്തെ $count ഫലങ്ങൾ കാണിക്കുന്നു. നീളമുള്ള വാക്ക് പരീക്ഷിക്കുക.';
-  }
-
-  @override
-  String get tooltipSearchOptions => 'തിരയൽ ക്രമീകരണങ്ങൾ';
-
-  @override
-  String get labelSearchOptionStrict => 'കൃത്യമായ അക്ഷരവിന്യാസം';
-
-  @override
   String get descSearchOptionStrictNote =>
       'കൂട്ടിച്ചേർത്തതും അല്ലാത്തതുമായ രൂപങ്ങൾ വേർതിരിക്കുക';
-
-  @override
-  String get labelSearchOptionIgnoreAccents => 'സ്വരചിഹ്നങ്ങൾ അവഗണിക്കുക';
 
   @override
   String get descSearchOptionIgnoreAccentsNote =>
       'സംസ്കൃത സ്വരചിഹ്നങ്ങൾക്ക് ഉപകാരപ്രദം';
 
   @override
-  String get descSearchOptionSandhi => 'സന്ധി തിരയൽ';
-
-  @override
   String get descSearchOptionSandhiNote =>
       'കൂടിച്ചേർന്നതും പിരിച്ചെഴുതിയതുമായ പദങ്ങൾ കണ്ടെത്തുക';
-
-  @override
-  String get labelSearchOptionPhonetic => 'ഉച്ചാരണ സാമ്യ തിരയൽ';
 
   @override
   String get descSearchOptionPhoneticNote =>
@@ -407,9 +368,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get actionTtsOpenSettings => 'ക്രമീകരണങ്ങൾ';
 
   @override
-  String get labelSettingsReadAloud => 'ഉറക്കെ വായിക്കൽ';
-
-  @override
   String get labelSettingsMalayalamVoice => 'മലയാളം ശബ്ദം';
 
   @override
@@ -475,9 +433,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get actionFormFields => 'ഫോം ഫീൽഡുകൾ';
 
   @override
-  String get descExtractionSuccess => 'വേർതിരിക്കൽ വിജയിച്ചു';
-
-  @override
   String get errorExtractionFailed => 'വേർതിരിക്കൽ പരാജയപ്പെട്ടു';
 
   @override
@@ -510,12 +465,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String descResolution(int dpi) {
     return 'റെസലൂഷൻ: $dpi DPI';
   }
-
-  @override
-  String get labelFieldsNameHeader => 'ഫീൽഡിന്റെ പേര്';
-
-  @override
-  String get labelFieldsValueHeader => 'മൂല്യം';
 
   @override
   String get emptyFormFieldsFound =>
@@ -1040,10 +989,6 @@ class AppLocalizationsMl extends AppLocalizations {
       'ഇത് ഉപയോഗിച്ച് ഒപ്പിട്ട PDF-കൾ ഇനി വിശ്വസനീയമായി കാണിക്കില്ല.';
 
   @override
-  String get descTrustStoreInvalidFile =>
-      'ആ ഫയൽ ആപ്പിന് വായിക്കാൻ കഴിയുന്ന സർട്ടിഫിക്കറ്റല്ല.';
-
-  @override
   String get descTrustStoreExpiredWarning =>
       'ഈ സർട്ടിഫിക്കറ്റിന്റെ കാലാവധി കഴിഞ്ഞു.';
 
@@ -1162,10 +1107,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get titleThemeMode => 'തീം മോഡ്';
 
   @override
-  String get descThemeModeSubtitle =>
-      'ലൈറ്റ്, ഡാർക്ക്, സിസ്റ്റം, സെപിയ എന്നിവയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക';
-
-  @override
   String get descThemeModeCardSubtitle =>
       'ലൈറ്റ്, ഡാർക്ക്, അല്ലെങ്കിൽ സിസ്റ്റം തിരഞ്ഞെടുക്കുക';
 
@@ -1179,10 +1120,6 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get descTypographySubtitle =>
       'ആപ്പിന്റെ ഫോണ്ട് കുടുംബവും ടെക്സ്റ്റ് വലിപ്പവും';
-
-  @override
-  String get descTypography =>
-      'വ്യക്തമായ വായനാനുഭവത്തിനായി ഫോണ്ടും അക്ഷരങ്ങളുടെ വലുപ്പവും ക്രമീകരിക്കുക.';
 
   @override
   String get labelTypographyFont => 'ഫോണ്ട്';
@@ -1248,9 +1185,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get labelCustomColorWheel => 'കളർ വീൽ';
 
   @override
-  String get labelResetToDefault => 'പഴയപടിയാക്കുക';
-
-  @override
   String get descResetLightToDefault => 'ലൈറ്റ് തീം പഴയപടിയാക്കുക';
 
   @override
@@ -1294,17 +1228,6 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get titlePermPrintService => 'സാങ്കൽപ്പിക അച്ചടിയന്ത്രം';
-
-  @override
-  String get descPermPrintServiceReason =>
-      'മറ്റ് ആപ്പുകളിൽ നിന്ന് നേരിട്ട് PDF ആയി അച്ചടിക്കാൻ സഹായിക്കുന്നു.';
-
-  @override
-  String get titlePermOffline => 'സ്വകാര്യം, ഇന്റർനെറ്റില്ല';
-
-  @override
-  String get descPermOfflineReason =>
-      'ഇന്റർനെറ്റ് ഉപയോഗമില്ല. ഉപകരണ സമന്വയം വഴി നിങ്ങളുടെ മറ്റേ ഫോണിലേക്ക് അയയ്ക്കുമ്പോൾ മാത്രമേ പ്രമാണങ്ങൾ ഈ ഫോൺ വിട്ടുപോകൂ.';
 
   @override
   String get titlePermTts => 'ടെക്സ്റ്റ്-ടു-സ്പീച്ച് എൻജിൻ';
@@ -1555,9 +1478,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get titleLanguage => 'ഭാഷ';
 
   @override
-  String get descLanguageSubtitle => 'ആപ്പ് ഭാഷ തിരഞ്ഞെടുക്കുക';
-
-  @override
   String get labelLanguageSystem => 'സിസ്റ്റം ഡിഫോൾട്ട്';
 
   @override
@@ -1594,10 +1514,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get titleDefaultPageLayout => 'സ്വതവേയുള്ള താൾ വിന്യാസം';
 
   @override
-  String get descDefaultPageLayoutSubtitle =>
-      'ഡോക്യുമെന്റുകൾ തുറക്കുമ്പോൾ പേജുകൾ പ്രദർശിപ്പിക്കേണ്ട രീതി';
-
-  @override
   String get labelLayoutContinuous => 'തുടർച്ചയായ സ്ക്രോൾ';
 
   @override
@@ -1605,10 +1521,6 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get titleDoubleTapZoom => 'ഡബിൾ-ടാപ്പ് സൂം';
-
-  @override
-  String get descDoubleTapZoomSubtitle =>
-      'പേജിൽ ഇരട്ട ടാപ്പ് ചെയ്യുമ്പോൾ ചെയ്യേണ്ട പ്രവർത്തനം';
 
   @override
   String get labelZoomFitWidth => 'വീതിക്ക് അനുയോജ്യമാക്കുക';
@@ -1632,9 +1544,6 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get titleTtsSettings => 'ഉറക്കെ വായിക്കുക (TTS)';
-
-  @override
-  String get descTtsSettingsSubtitle => 'ശബ്ദം, വായനാ വേഗത, പിച്ച്, ഓപ്ഷനുകൾ';
 
   @override
   String get titleTtsSpeechRate => 'വായനാ വേഗത';
@@ -1677,14 +1586,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get titleDefaultPaperSize => 'ഡിഫോൾട്ട് പേപ്പർ വലുപ്പം';
 
   @override
-  String get descDefaultPaperSizeSubtitle =>
-      'തയ്യാറാക്കുന്ന PDF-കളുടെ പേപ്പർ അളവ്';
-
-  @override
   String get titleDefaultColorMode => 'ഡിഫോൾട്ട് കളർ മോഡ്';
-
-  @override
-  String get descDefaultColorModeSubtitle => 'അച്ചടിക്കുന്ന ഫയലുകളുടെ നിറം';
 
   @override
   String get labelColorModeColor => 'നിറമുള്ളത്';
@@ -1697,9 +1599,6 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get titleDefaultOrientation => 'ഡിഫോൾട്ട് ഓറിയന്റേഷൻ';
-
-  @override
-  String get descDefaultOrientationSubtitle => 'താൾ പ്രദർശന ദിശ';
 
   @override
   String get labelOrientationAuto => 'സ്വയം (ഫയലിനനുസരിച്ച്)';
@@ -1767,18 +1666,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get descTempCacheCleared => 'താൽക്കാലിക കാഷെ മായ്ച്ചു.';
 
   @override
-  String get titleSecuritySettings => 'സിഗ്നേച്ചറുകളും സുരക്ഷയും';
-
-  @override
-  String get descSecuritySettingsSubtitle =>
-      'ഡിജിറ്റൽ സിഗ്നേച്ചർ പരിശോധനയും സർട്ടിഫിക്കറ്റുകളും';
-
-  @override
   String get titleAutoVerifySignatures => 'സിഗ്നേച്ചർ സ്വയം പരിശോധിക്കുക';
-
-  @override
-  String get descAutoVerifySignaturesSubtitle =>
-      'ഒപ്പിട്ട PDF തുറക്കുമ്പോൾ ഡിജിറ്റൽ ഒപ്പുകൾ സ്വയം പരിശോധിക്കുക';
 
   @override
   String get titlePermFileProvider => 'സുരക്ഷിത ഫയൽ പ്രൊവൈഡർ';
@@ -1827,14 +1715,6 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get descPermScopedStorageWhatItAchieves =>
       'ഫോണിലെ മറ്റ് ഫയലുകളുടെ സ്വകാര്യത നിലനിർത്തിക്കൊണ്ട് ഉപയോക്താവ് തിരഞ്ഞെടുത്ത PDF മാത്രം കൈകാര്യം ചെയ്യുന്നു.';
-
-  @override
-  String get descPermPrintServiceWhatItAchieves =>
-      'മറ്റ് ആപ്പുകളിൽ നിന്ന് ഗ്രന്ഥം ആപ്പ് വഴി നേരിട്ട് PDF ആയി സൂക്ഷിക്കാൻ സഹായിക്കുന്നു.';
-
-  @override
-  String get descPermOfflineWhatItAchieves =>
-      'നിങ്ങളുടെ രേഖകളും വിവരങ്ങളും ഒരിക്കലും ഈ ഉപകരണത്തിൽ നിന്ന് പുറത്തുപോകില്ലെന്ന് ഉറപ്പാക്കുന്നു.';
 
   @override
   String get descPermTtsWhatItAchieves =>
@@ -1924,18 +1804,6 @@ class AppLocalizationsMl extends AppLocalizations {
       'ഉപകരണത്തിലെ മറ്റ് ഫോട്ടോകളും രേഖകളും പൂർണ്ണമായും സുരക്ഷിതമായി നിലനിർത്തുന്നു.';
 
   @override
-  String get titleReadingVelocity => 'വായനാ വേഗതയും സമയവും';
-
-  @override
-  String get descReadingVelocitySubtitle =>
-      'വായനാ വേഗത അടിസ്ഥാനമാക്കി അധ്യായം തീരാനുള്ള സമയം കണക്കാക്കുന്നു';
-
-  @override
-  String labelReadingSpeed(int wpm) {
-    return '$wpm wpm';
-  }
-
-  @override
   String descReadingTimeLeftChapter(int minutes) {
     return 'അധ്യായത്തിൽ $minutes മിനിറ്റ് ബാക്കി';
   }
@@ -1944,9 +1812,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String labelReadingTimeLeftDoc(int minutes) {
     return '$minutes മിനിറ്റ് ബാക്കി';
   }
-
-  @override
-  String get labelReadingTimeLessMinute => '< 1 മിനിറ്റ് ബാക്കി';
 
   @override
   String get descReadingTimeEstimatesToggle => 'വായനാ സമയ കണക്കുകൂട്ടൽ';
@@ -1963,13 +1828,7 @@ class AppLocalizationsMl extends AppLocalizations {
       'ടാബ്‌ലെറ്റുകളിലും മടക്കാവുന്ന സ്ക്രീനുകളിലും സ്വയം രണ്ട് താൾ കാഴ്ചയിലേക്ക് മാറുന്നു';
 
   @override
-  String get titleMalayalamHelper => 'മലയാളം കീബോർഡ് സഹായി';
-
-  @override
   String get tooltipMalayalamHelper => 'മലയാളം ടൈപ്പിംഗ് സഹായി';
-
-  @override
-  String get labelMalayalamKeypadTabTranslit => 'മംഗ്ലീഷ്';
 
   @override
   String get labelMalayalamKeypadTabVowels => 'സ്വരാക്ഷരങ്ങൾ';
@@ -3564,4 +3423,60 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get descSigning => 'ഒപ്പിടുന്നു…';
+
+  @override
+  String get labelContinueReading => 'വായന തുടരുക';
+
+  @override
+  String get actionResume => 'പുനരാരംഭിക്കുക';
+
+  @override
+  String get actionListen => 'കേൾക്കുക';
+
+  @override
+  String get titleOnYourShelf => 'പുസ്തകത്തട്ടിൽ';
+
+  @override
+  String get labelSeeAll => 'എല്ലാം കാണുക';
+
+  @override
+  String descPercentRead(int percent) {
+    return '$percent% വായിച്ചു';
+  }
+
+  @override
+  String get labelGroupArrange => 'താൾ ക്രമീകരണം';
+
+  @override
+  String get labelGroupCombine => 'ചേർക്കൽ, ചുരുക്കൽ';
+
+  @override
+  String get labelGroupProtect => 'സുരക്ഷ, അടയാളം';
+
+  @override
+  String get descOriginalUntouched =>
+      'നിങ്ങളുടെ മൂല ഫയൽ മാറുന്നില്ല. ഓരോ ഉപകരണവും പുതിയൊരു പകർപ്പ് സൂക്ഷിക്കുന്നു.';
+
+  @override
+  String descSearchRulerSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count താളുകളിൽ പൊരുത്തങ്ങൾ',
+      one: '1 താളിൽ പൊരുത്തങ്ങൾ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelSearchChipSoundAlike => 'ഉച്ചാരണ സാമ്യം';
+
+  @override
+  String get labelSearchChipJoinedWords => 'ചേർന്ന വാക്കുകൾ';
+
+  @override
+  String get labelSearchChipExact => 'കൃത്യം';
+
+  @override
+  String get labelSearchChipNoAccents => 'സ്വരചിഹ്നം വേണ്ട';
 }

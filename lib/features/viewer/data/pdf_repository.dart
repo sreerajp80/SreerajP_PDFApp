@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:pdfapp/core/platform/open_document_channel.dart';
 import 'package:pdfapp/core/storage/fingerprint.dart';
 import 'package:pdfapp/features/viewer/data/reading_position_dao.dart';
 import 'package:pdfapp/features/viewer/data/recent_files_dao.dart';
+import 'package:pdfapp/features/viewer/data/thumbnail_cache.dart';
 import 'package:pdfapp/features/viewer/domain/pdf_document_ref.dart';
 import 'package:pdfapp/features/viewer/domain/reading_position.dart';
 import 'package:pdfapp/features/viewer/domain/recent_file.dart';
@@ -17,11 +20,15 @@ class PdfRepository {
     required this.channel,
     required this.recentFilesDao,
     required this.readingPositionDao,
+    this.thumbnails,
   });
 
   final OpenDocumentChannel channel;
   final RecentFilesDao recentFilesDao;
   final ReadingPositionDao readingPositionDao;
+
+  /// Page-1 pictures for Home. Optional so tests can leave it out.
+  final ThumbnailCache? thumbnails;
 
   /// Opens the system picker. Returns the prepared document, or null if the
   /// user cancelled.
@@ -132,12 +139,28 @@ class PdfRepository {
     return null;
   }
 
-  Future<List<RecentFile>> recents() => recentFilesDao.list();
+  /// The recent files, newest first. Also removes thumbnails left behind by
+  /// entries that are gone (trimmed, or replaced by a changed file).
+  Future<List<RecentFile>> recents() async {
+    final list = await recentFilesDao.list();
+    final cache = thumbnails;
+    if (cache != null) {
+      unawaited(cache.removeAllExcept({for (final f in list) f.fingerprint}));
+    }
+    return list;
+  }
 
-  Future<void> removeRecent(String fingerprint) =>
-      recentFilesDao.remove(fingerprint);
+  /// Removes a recent entry and its thumbnail.
+  Future<void> removeRecent(String fingerprint) async {
+    await recentFilesDao.remove(fingerprint);
+    await thumbnails?.remove(fingerprint);
+  }
 
-  Future<void> clearRecents() => recentFilesDao.clearAll();
+  /// Clears every recent entry and every thumbnail.
+  Future<void> clearRecents() async {
+    await recentFilesDao.clearAll();
+    await thumbnails?.clear();
+  }
 
   Future<void> clearReadingPositions() => readingPositionDao.clearAll();
 

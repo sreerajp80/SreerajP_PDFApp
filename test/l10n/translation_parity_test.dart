@@ -16,7 +16,6 @@ void main() {
     'labelLanguageEnglish',
     'labelLanguageMalayalam',
     'labelLanguageSanskrit',
-    'labelReadingSpeed',
     'labelNUpSheetA4',
     'labelPaperA4',
     'labelNUpSheetLetter',

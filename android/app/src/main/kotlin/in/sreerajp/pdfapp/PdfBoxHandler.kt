@@ -226,14 +226,6 @@ class PdfBoxHandler(context: Context, messenger: BinaryMessenger) {
                         textToPdf(text, outputPath, result)
                     }
                 }
-                "canWriteTextToPdf" -> {
-                    val text = call.argument<String>("text")
-                    if (text == null) {
-                        result.error("bad_args", "Missing text.", null)
-                    } else {
-                        result.success(text.isNotBlank())
-                    }
-                }
                 "trimPdfMargins" -> {
                     val path = call.argument<String>("path")
                     val password = call.argument<String>("password")

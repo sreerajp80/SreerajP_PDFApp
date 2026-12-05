@@ -9,6 +9,7 @@ import 'package:pdfapp/core/errors/app_exception.dart';
 import 'package:pdfapp/core/platform/open_document_channel.dart';
 import 'package:pdfapp/core/storage/app_database.dart';
 import 'package:pdfapp/features/viewer/domain/recent_file.dart';
+import 'package:pdfapp/features/viewer/presentation/all_recents_screen.dart';
 import 'package:pdfapp/features/viewer/presentation/home_screen.dart';
 import 'package:pdfapp/features/viewer/presentation/providers.dart';
 import 'package:pdfapp/l10n/app_localizations.dart';
@@ -77,6 +78,7 @@ void main() {
 
   tearDown(() => appDb.close());
 
+  /// A file opened once but never given a saved page.
   RecentFile recent({int? pageCount}) => RecentFile(
     fingerprint: 'fp1',
     uri: 'content://fp1',
@@ -86,114 +88,16 @@ void main() {
     lastOpenedAt: DateTime.fromMillisecondsSinceEpoch(1000),
   );
 
-  late _FakeOpenDocumentChannel channel;
-
-  Future<void> pumpHome(WidgetTester tester, List<RecentFile> files) async {
-    channel = _FakeOpenDocumentChannel();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(appDb),
-          openDocumentChannelProvider.overrideWithValue(channel),
-          recentFilesProvider.overrideWith(
-            () => _FakeRecentFilesNotifier(files),
-          ),
-        ],
-        child: const MaterialApp(
-          localizationsDelegates: [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: HomeScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expectAllIconButtonsHaveTooltips(tester);
-  }
-
-  testWidgets('shows the empty state when there are no recents', (
-    tester,
-  ) async {
-    await pumpHome(tester, []);
-    expect(
-      find.text('No recent files yet. Tap "Open PDF" to read one.'),
-      findsOneWidget,
-    );
-    expect(find.text('Open PDF'), findsOneWidget);
-  });
-
-  testWidgets('lists a recent file with its page count', (tester) async {
-    await pumpHome(tester, [recent(pageCount: 12)]);
-    expect(find.text('report.pdf'), findsOneWidget);
-    expect(find.text('12 pages'), findsOneWidget);
-  });
-
-  testWidgets('remove button clears a recent entry', (tester) async {
-    await pumpHome(tester, [recent()]);
-    expect(find.text('report.pdf'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.close));
-    await tester.pumpAndSettle();
-
-    expect(find.text('report.pdf'), findsNothing);
-  });
-
-  Future<void> tapFailingRecent(WidgetTester tester) async {
-    await pumpHome(tester, [recent()]);
-    await tester.tap(find.text('report.pdf'));
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('a recent file that fails to open shows the recovery dialog', (
-    tester,
-  ) async {
-    await tapFailingRecent(tester);
-
-    expect(find.text("Can't reopen file"), findsOneWidget);
-    expect(find.text('Find file'), findsOneWidget);
-    // The file name appears in the list and in the dialog.
-    expect(find.text('report.pdf'), findsNWidgets(2));
-  });
-
-  testWidgets('"Find file" opens the picker near the old file', (tester) async {
-    await tapFailingRecent(tester);
-
-    await tester.tap(find.text('Find file'));
-    await tester.pumpAndSettle();
-
-    expect(find.text("Can't reopen file"), findsNothing);
-    expect(channel.pickCount, 1);
-    expect(channel.lastPickInitialUri, 'content://fp1');
-  });
-
-  testWidgets('"Remove" in the dialog clears the recent entry', (tester) async {
-    await tapFailingRecent(tester);
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text('Remove'),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('report.pdf'), findsNothing);
-  });
-
-  testWidgets('"Cancel" closes the dialog and keeps the entry', (tester) async {
-    await tapFailingRecent(tester);
-
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-
-    expect(find.text("Can't reopen file"), findsNothing);
-    expect(find.text('report.pdf'), findsOneWidget);
-    expect(channel.pickCount, 0);
-  });
+  /// A file being read: page 5 of 20.
+  RecentFile reading() => RecentFile(
+    fingerprint: 'fp3',
+    uri: 'content://fp3',
+    displayName: 'gita.pdf',
+    sizeBytes: 300,
+    pageCount: 20,
+    lastPage: 5,
+    lastOpenedAt: DateTime.fromMillisecondsSinceEpoch(2000),
+  );
 
   RecentFile second() => RecentFile(
     fingerprint: 'fp2',
@@ -203,49 +107,245 @@ void main() {
     lastOpenedAt: DateTime.fromMillisecondsSinceEpoch(500),
   );
 
-  testWidgets('long-press starts selection; taps add files; close clears it', (
-    tester,
-  ) async {
-    await pumpHome(tester, [recent(), second()]);
-    expect(find.text('Open PDF'), findsOneWidget);
+  late _FakeOpenDocumentChannel channel;
 
-    await tester.longPress(find.text('report.pdf'));
+  Future<void> pumpScreen(
+    WidgetTester tester,
+    List<RecentFile> files,
+    Widget screen,
+  ) async {
+    channel = _FakeOpenDocumentChannel();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(appDb),
+          openDocumentChannelProvider.overrideWithValue(channel),
+          recentFilesProvider.overrideWith(
+            () => _FakeRecentFilesNotifier(files),
+          ),
+          // No thumbnails in tests: every cover shows the placeholder.
+          recentThumbnailProvider.overrideWith((ref, fingerprint) => null),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: screen,
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('1 selected'), findsOneWidget);
-    expect(find.byTooltip('Send to nearby phone'), findsOneWidget);
-    // While selecting: no Open button, no remove buttons.
-    expect(find.text('Open PDF'), findsNothing);
-    expect(find.byTooltip('Remove'), findsNothing);
     expectAllIconButtonsHaveTooltips(tester);
+  }
 
-    // A tap now selects instead of opening.
-    await tester.tap(find.text('notes.pdf'));
-    await tester.pumpAndSettle();
-    expect(find.text('2 selected'), findsOneWidget);
-    expect(find.text("Can't reopen file"), findsNothing);
+  Future<void> pumpHome(WidgetTester tester, List<RecentFile> files) =>
+      pumpScreen(tester, files, const HomeScreen());
 
-    await tester.tap(find.byTooltip('Cancel selection'));
-    await tester.pumpAndSettle();
-    expect(find.text('2 selected'), findsNothing);
-    expect(find.text('Open PDF'), findsOneWidget);
+  Future<void> pumpAllRecents(WidgetTester tester, List<RecentFile> files) =>
+      pumpScreen(tester, files, const AllRecentsScreen());
+
+  group('Home (Library)', () {
+    testWidgets('shows the empty state when there are no recents', (
+      tester,
+    ) async {
+      await pumpHome(tester, []);
+      expect(
+        find.text('No recent files yet. Tap "Open PDF" to read one.'),
+        findsOneWidget,
+      );
+      expect(find.text('Open PDF'), findsOneWidget);
+    });
+
+    testWidgets('a file never read sits on the shelf with its page count', (
+      tester,
+    ) async {
+      await pumpHome(tester, [recent(pageCount: 12)]);
+      expect(find.text('report.pdf'), findsOneWidget);
+      expect(find.text('12 pages'), findsOneWidget);
+      expect(find.text('On your shelf'), findsOneWidget);
+      expect(find.text('Continue reading'), findsNothing);
+    });
+
+    testWidgets('the file being read gets the continue card with progress', (
+      tester,
+    ) async {
+      await pumpHome(tester, [reading()]);
+      expect(find.text('Continue reading'), findsOneWidget);
+      expect(find.text('gita.pdf'), findsOneWidget);
+      expect(find.text('Page 5 of 20 · 25% read'), findsOneWidget);
+      expect(find.text('Resume'), findsOneWidget);
+      expect(find.text('Listen'), findsOneWidget);
+      // Nothing else to show, so no shelf.
+      expect(find.text('On your shelf'), findsNothing);
+    });
+
+    testWidgets('the continue file is not repeated on the shelf', (
+      tester,
+    ) async {
+      await pumpHome(tester, [reading(), recent(pageCount: 12)]);
+      expect(find.text('gita.pdf'), findsOneWidget);
+      expect(find.text('report.pdf'), findsOneWidget);
+      expect(find.text('On your shelf'), findsOneWidget);
+      expect(find.text('See all'), findsOneWidget);
+    });
+
+    testWidgets('long-press shows the actions; Remove clears the entry', (
+      tester,
+    ) async {
+      await pumpHome(tester, [recent()]);
+      await tester.longPress(find.text('report.pdf'));
+      await tester.pumpAndSettle();
+      expect(find.text('Send to nearby phone'), findsOneWidget);
+
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+      expect(find.text('report.pdf'), findsNothing);
+    });
+
+    Future<void> tapFailingRecent(WidgetTester tester) async {
+      await pumpHome(tester, [recent()]);
+      await tester.tap(find.text('report.pdf'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a recent file that fails to open shows the recovery dialog', (
+      tester,
+    ) async {
+      await tapFailingRecent(tester);
+
+      expect(find.text("Can't reopen file"), findsOneWidget);
+      expect(find.text('Find file'), findsOneWidget);
+      // The file name appears on the shelf and in the dialog.
+      expect(find.text('report.pdf'), findsNWidgets(2));
+    });
+
+    testWidgets('"Find file" opens the picker near the old file', (
+      tester,
+    ) async {
+      await tapFailingRecent(tester);
+
+      await tester.tap(find.text('Find file'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Can't reopen file"), findsNothing);
+      expect(channel.pickCount, 1);
+      expect(channel.lastPickInitialUri, 'content://fp1');
+    });
+
+    testWidgets('"Remove" in the dialog clears the recent entry', (
+      tester,
+    ) async {
+      await tapFailingRecent(tester);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Remove'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('report.pdf'), findsNothing);
+    });
+
+    testWidgets('"Cancel" closes the dialog and keeps the entry', (
+      tester,
+    ) async {
+      await tapFailingRecent(tester);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Can't reopen file"), findsNothing);
+      expect(find.text('report.pdf'), findsOneWidget);
+      expect(channel.pickCount, 0);
+    });
+
+    testWidgets('Listen on a file that cannot reopen also offers recovery', (
+      tester,
+    ) async {
+      await pumpHome(tester, [reading()]);
+      await tester.tap(find.text('Listen'));
+      await tester.pumpAndSettle();
+      expect(find.text("Can't reopen file"), findsOneWidget);
+    });
+
+    testWidgets('a wide screen puts the card beside the shelf', (tester) async {
+      tester.view.physicalSize = const Size(1000, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpHome(tester, [reading(), recent(pageCount: 12)]);
+      final card = tester.getTopLeft(find.text('Continue reading'));
+      final shelf = tester.getTopLeft(find.text('On your shelf'));
+      // The shelf starts to the right of the 380-wide card, on the same row.
+      expect(shelf.dx, greaterThan(card.dx + 200));
+      expect(shelf.dy, lessThan(card.dy + 100));
+    });
   });
 
-  testWidgets('tapping the only selected file ends selection', (tester) async {
-    await pumpHome(tester, [recent()]);
-    await tester.longPress(find.text('report.pdf'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('report.pdf'));
-    await tester.pumpAndSettle();
-    expect(find.text('1 selected'), findsNothing);
-    expect(find.text('Open PDF'), findsOneWidget);
-  });
+  group('See all (every recent file)', () {
+    testWidgets('lists each file with its details', (tester) async {
+      await pumpAllRecents(tester, [reading(), recent(pageCount: 12)]);
+      expect(find.text('Recent files'), findsOneWidget);
+      expect(find.text('20 pages · 25% read'), findsOneWidget);
+      expect(find.text('12 pages'), findsOneWidget);
+    });
 
-  testWidgets('a recent row shows no warning mark, only its details', (
-    tester,
-  ) async {
-    await pumpHome(tester, [recent(pageCount: 12)]);
-    expect(find.text('12 pages'), findsOneWidget);
-    expect(find.byIcon(Icons.picture_as_pdf_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.report_outlined), findsNothing);
+    testWidgets('the remove button clears a recent entry', (tester) async {
+      await pumpAllRecents(tester, [recent()]);
+      await tester.tap(find.byTooltip('Remove'));
+      await tester.pumpAndSettle();
+      expect(find.text('report.pdf'), findsNothing);
+    });
+
+    testWidgets(
+      'long-press starts selection; taps add files; close clears it',
+      (tester) async {
+        await pumpAllRecents(tester, [recent(), second()]);
+
+        await tester.longPress(find.text('report.pdf'));
+        await tester.pumpAndSettle();
+        expect(find.text('1 selected'), findsOneWidget);
+        expect(find.byTooltip('Send to nearby phone'), findsOneWidget);
+        // While selecting: no remove buttons.
+        expect(find.byTooltip('Remove'), findsNothing);
+        expectAllIconButtonsHaveTooltips(tester);
+
+        // A tap now selects instead of opening.
+        await tester.tap(find.text('notes.pdf'));
+        await tester.pumpAndSettle();
+        expect(find.text('2 selected'), findsOneWidget);
+        expect(find.text("Can't reopen file"), findsNothing);
+
+        await tester.tap(find.byTooltip('Cancel selection'));
+        await tester.pumpAndSettle();
+        expect(find.text('2 selected'), findsNothing);
+        expect(find.text('Recent files'), findsOneWidget);
+      },
+    );
+
+    testWidgets('tapping the only selected file ends selection', (
+      tester,
+    ) async {
+      await pumpAllRecents(tester, [recent()]);
+      await tester.longPress(find.text('report.pdf'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('report.pdf'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 selected'), findsNothing);
+    });
+
+    testWidgets('a failing file shows the recovery dialog here too', (
+      tester,
+    ) async {
+      await pumpAllRecents(tester, [recent()]);
+      await tester.tap(find.text('report.pdf'));
+      await tester.pumpAndSettle();
+      expect(find.text("Can't reopen file"), findsOneWidget);
+    });
   });
 }

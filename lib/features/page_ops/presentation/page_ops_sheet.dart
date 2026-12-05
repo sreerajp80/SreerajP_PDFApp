@@ -48,185 +48,185 @@ class _PageOpsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final pageCount = document.pages.length;
+
+    void openDialog(Widget dialog) {
+      Navigator.of(context).pop();
+      showDialog<void>(context: context, builder: (_) => dialog);
+    }
+
+    final groups = <(String, List<_Tool>)>[
+      (
+        l10n.labelGroupArrange,
+        [
+          _Tool(
+            icon: Icons.reorder,
+            label: l10n.actionOrganize,
+            hint: l10n.descOrganize,
+            onTap: () {
+              Navigator.of(context).pop();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => OrganizePagesScreen(
+                    document: document,
+                    path: path,
+                    displayName: displayName,
+                  ),
+                ),
+              );
+            },
+          ),
+          _Tool(
+            icon: Icons.call_split,
+            label: l10n.actionSplit,
+            hint: l10n.descSplit,
+            onTap: () => _split(context, ref),
+          ),
+          _Tool(
+            icon: Icons.dynamic_feed,
+            label: l10n.titleBatchOperations,
+            hint: l10n.descBatchOperations,
+            onTap: () => openDialog(const BatchOperationsDialog()),
+          ),
+        ],
+      ),
+      (
+        l10n.labelGroupCombine,
+        [
+          _Tool(
+            icon: Icons.merge_type,
+            label: l10n.actionMerge,
+            hint: l10n.descMerge,
+            onTap: () => _merge(context, ref),
+          ),
+          _Tool(
+            icon: Icons.compress,
+            label: l10n.actionCompress,
+            hint: l10n.descCompress,
+            onTap: () => _compress(context, ref),
+          ),
+          _Tool(
+            icon: Icons.grid_4x4,
+            label: l10n.actionNUp,
+            hint: l10n.descNUp,
+            onTap: () => openDialog(
+              NUpDialog(path: path, jobName: displayName, pageCount: pageCount),
+            ),
+          ),
+          _Tool(
+            icon: Icons.menu_book,
+            label: l10n.actionBooklet,
+            hint: l10n.descBooklet,
+            onTap: () => openDialog(
+              BookletDialog(
+                path: path,
+                displayName: displayName,
+                pageCount: pageCount,
+              ),
+            ),
+          ),
+        ],
+      ),
+      (
+        l10n.labelGroupProtect,
+        [
+          _Tool(
+            icon: Icons.lock_outline,
+            label: l10n.actionProtect,
+            hint: l10n.descProtect,
+            onTap: () =>
+                openDialog(ProtectDialog(path: path, displayName: displayName)),
+          ),
+          _Tool(
+            icon: Icons.lock_open,
+            label: l10n.actionRemovePassword,
+            hint: l10n.descUnlock,
+            onTap: () =>
+                openDialog(UnlockDialog(path: path, displayName: displayName)),
+          ),
+          _Tool(
+            icon: Icons.branding_watermark,
+            label: l10n.actionWatermark,
+            hint: l10n.descWatermark,
+            onTap: () => openDialog(
+              WatermarkDialog(
+                path: path,
+                displayName: displayName,
+                pageCount: pageCount,
+              ),
+            ),
+          ),
+          _Tool(
+            icon: Icons.crop,
+            label: l10n.actionTrimMargins,
+            hint: l10n.descTrimMargins,
+            onTap: () => openDialog(
+              SmartTrimDialog(path: path, displayName: displayName),
+            ),
+          ),
+        ],
+      ),
+    ];
 
     return SafeArea(
       child: SingleChildScrollView(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 12),
-              child: Text(
-                l10n.titlePageTools,
-                style: theme.textTheme.titleLarge,
+            Text(l10n.titlePageTools, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 2),
+            Text(
+              '$displayName · ${l10n.descPageCount(pageCount)}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
               ),
             ),
-            _tile(
-              context,
-              icon: Icons.branding_watermark,
-              title: l10n.actionWatermark,
-              subtitle: l10n.descWatermark,
-              onTap: () {
-                Navigator.of(context).pop();
-                showDialog<void>(
-                  context: context,
-                  builder: (_) => WatermarkDialog(
-                    path: path,
-                    displayName: displayName,
-                    pageCount: document.pages.length,
-                  ),
-                );
-              },
-            ),
-            _tile(
-              context,
-              icon: Icons.grid_4x4,
-              title: l10n.actionNUp,
-              subtitle: l10n.descNUp,
-              onTap: () {
-                Navigator.of(context).pop();
-                showDialog<void>(
-                  context: context,
-                  builder: (_) => NUpDialog(
-                    path: path,
-                    jobName: displayName,
-                    pageCount: document.pages.length,
-                  ),
-                );
-              },
-            ),
-            _tile(
-              context,
-              icon: Icons.dynamic_feed,
-              title: l10n.titleBatchOperations,
-              subtitle: l10n.descBatchOperations,
-              onTap: () {
-                Navigator.of(context).pop();
-                showDialog<void>(
-                  context: context,
-                  builder: (_) => const BatchOperationsDialog(),
-                );
-              },
-            ),
-            const Divider(height: 1),
-            _tile(
-              context,
-              icon: Icons.crop,
-              title: l10n.actionTrimMargins,
-              subtitle: l10n.descTrimMargins,
-              onTap: () {
-                Navigator.of(context).pop();
-                showDialog<void>(
-                  context: context,
-                  builder: (_) =>
-                      SmartTrimDialog(path: path, displayName: displayName),
-                );
-              },
-            ),
-            _tile(
-              context,
-              icon: Icons.menu_book,
-              title: l10n.actionBooklet,
-              subtitle: l10n.descBooklet,
-              onTap: () {
-                Navigator.of(context).pop();
-                showDialog<void>(
-                  context: context,
-                  builder: (_) => BookletDialog(
-                    path: path,
-                    displayName: displayName,
-                    pageCount: document.pages.length,
-                  ),
-                );
-              },
-            ),
-            _tile(
-              context,
-              icon: Icons.merge_type,
-              title: l10n.actionMerge,
-              subtitle: l10n.descMerge,
-              onTap: () => _merge(context, ref),
-            ),
-            _tile(
-              context,
-              icon: Icons.call_split,
-              title: l10n.actionSplit,
-              subtitle: l10n.descSplit,
-              onTap: () => _split(context, ref),
-            ),
-            _tile(
-              context,
-              icon: Icons.reorder,
-              title: l10n.actionOrganize,
-              subtitle: l10n.descOrganize,
-              onTap: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => OrganizePagesScreen(
-                      document: document,
-                      path: path,
-                      displayName: displayName,
+            const SizedBox(height: 16),
+            // The promise every tool here keeps (copy-on-write).
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    Icon(Icons.file_copy_outlined, color: scheme.primary),
+                    Expanded(
+                      child: Text(
+                        l10n.descOriginalUntouched,
+                        style: theme.textTheme.bodyMedium,
+                      ),
                     ),
-                  ),
-                );
-              },
+                  ],
+                ),
+              ),
             ),
-            _tile(
-              context,
-              icon: Icons.compress,
-              title: l10n.actionCompress,
-              subtitle: l10n.descCompress,
-              onTap: () => _compress(context, ref),
-            ),
-            _tile(
-              context,
-              icon: Icons.lock_outline,
-              title: l10n.actionProtect,
-              subtitle: l10n.descProtect,
-              onTap: () {
-                Navigator.of(context).pop();
-                showDialog<void>(
-                  context: context,
-                  builder: (_) =>
-                      ProtectDialog(path: path, displayName: displayName),
-                );
-              },
-            ),
-            _tile(
-              context,
-              icon: Icons.lock_open,
-              title: l10n.actionRemovePassword,
-              subtitle: l10n.descUnlock,
-              onTap: () {
-                Navigator.of(context).pop();
-                showDialog<void>(
-                  context: context,
-                  builder: (_) =>
-                      UnlockDialog(path: path, displayName: displayName),
-                );
-              },
-            ),
-            const SizedBox(height: 8),
+            for (final (title, tools) in groups) ...[
+              const SizedBox(height: 20),
+              Text(
+                title,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              _ToolGrid(tools: tools),
+            ],
           ],
         ),
       ),
-    );
-  }
-
-  Widget _tile(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      onTap: onTap,
     );
   }
 
@@ -344,5 +344,102 @@ class _PageOpsSheet extends ConsumerWidget {
         ),
       );
     }
+  }
+}
+
+/// One tool in the grid: its icon, short label, longer hint, and action.
+class _Tool {
+  const _Tool({
+    required this.icon,
+    required this.label,
+    required this.hint,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+
+  /// The tool's longer description, shown as a tooltip and read by screen
+  /// readers, so nothing the old list showed is lost.
+  final String hint;
+  final VoidCallback onTap;
+}
+
+/// Tools laid out four to a row (more on wide screens). A label may wrap to
+/// two lines, which Malayalam and Sanskrit labels often need.
+class _ToolGrid extends StatelessWidget {
+  const _ToolGrid({required this.tools});
+
+  final List<_Tool> tools;
+
+  static const double gap = 8;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = (constraints.maxWidth / 110).floor().clamp(4, 8);
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: 12,
+          children: [
+            for (final tool in tools)
+              SizedBox(
+                width: width,
+                child: _ToolTile(tool: tool),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ToolTile extends StatelessWidget {
+  const _ToolTile({required this.tool});
+
+  final _Tool tool;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Tooltip(
+      message: tool.hint,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        hint: tool.hint,
+        child: InkWell(
+          onTap: tool.onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              spacing: 6,
+              children: [
+                Container(
+                  width: 58,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Icon(tool.icon, color: scheme.onSurface),
+                ),
+                Text(
+                  tool.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

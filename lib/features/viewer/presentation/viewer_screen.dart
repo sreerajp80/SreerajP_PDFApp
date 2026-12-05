@@ -34,6 +34,7 @@ import 'package:pdfapp/features/reading/presentation/providers.dart';
 import 'package:pdfapp/features/reading/presentation/widgets/metadata_sheet.dart';
 import 'package:pdfapp/features/reading/presentation/widgets/reader_search_bar.dart';
 import 'package:pdfapp/features/reading/presentation/widgets/search_highlight_painter.dart';
+import 'package:pdfapp/features/reading/presentation/widgets/search_match_ruler.dart';
 import 'package:pdfapp/features/reading/presentation/widgets/text_quality_notice.dart';
 import 'package:pdfapp/features/sign_document/presentation/sign_flow.dart';
 import 'package:pdfapp/features/signature/domain/pdf_signature.dart';
@@ -74,9 +75,21 @@ const ColorFilter _identityFilter = ColorFilter.matrix(<double>[
 /// and page jump. Broken / empty / encrypted files show a friendly state and
 /// never crash.
 class ViewerScreen extends ConsumerStatefulWidget {
-  const ViewerScreen({super.key, required this.docRef});
+  const ViewerScreen({
+    super.key,
+    required this.docRef,
+    this.startListening = false,
+  });
 
   final PdfDocumentRef docRef;
+
+  /// Start read aloud as soon as the document's text has been checked (Home's
+  /// Listen button). If the PDF has no usable text, the reader explains why
+  /// instead, as its own read-aloud button does.
+  final bool startListening;
+
+  /// The viewer route's query parameter that sets [startListening] (`=1`).
+  static const String listenParam = 'listen';
 
   @override
   ConsumerState<ViewerScreen> createState() => _ViewerScreenState();
@@ -93,6 +106,10 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
   // Set in initState: Riverpod 3 throws if dispose() touches ref, and then
   // read aloud would never stop when the reader leaves.
   late final TtsService _tts;
+
+  // Set in initState for the same reason: dispose() saves the last page and
+  // then asks Home's list to reload, so Home shows that page.
+  late final RecentFilesNotifier _recents;
 
   late PdfViewMode _viewMode;
   ScreenOrientationMode _screenOrientation = ScreenOrientationMode.auto;
@@ -152,6 +169,13 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
   /// Cached signature verdicts (Phase 7).
   List<SignatureVerdict>? _currentVerdicts;
 
+  /// Set once a password was asked for. A thumbnail is never made for such a
+  /// file, so a picture of decrypted content is never written to disk.
+  bool _usedPassword = false;
+
+  /// Whether [ViewerScreen.startListening] has been acted on already.
+  bool _autoListenHandled = false;
+
   /// True when search / copy can honestly be offered.
   bool get _textUsable => _textQuality?.isUsable ?? false;
 
@@ -159,6 +183,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
   void initState() {
     super.initState();
     _tts = ref.read(ttsServiceProvider);
+    _recents = ref.read(recentFilesProvider.notifier);
     // A zero-byte file has nothing to render.
     if (widget.docRef.sizeBytes == 0) {
       _viewMode = PdfViewMode.continuous;
@@ -188,7 +213,9 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
   void dispose() {
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     _saveTimer?.cancel();
-    _flushSave();
+    // Home refreshes its list as soon as this route is popped, which is
+    // before dispose() runs. Reload it again once the last page is stored.
+    _flushSave(thenReloadHome: true);
     _velocityService?.dispose();
     _search
       ?..removeListener(_onSearchChanged)
@@ -209,21 +236,25 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
     _saveTimer = Timer(const Duration(seconds: 1), _flushSave);
   }
 
-  void _flushSave() {
+  void _flushSave({bool thenReloadHome = false}) {
     if (!_positionLoaded || _error != null || _pageCount == 0) return;
     // Fire-and-forget: leaving the screen must not block on the DB.
-    unawaited(
-      _repo.savePosition(
+    unawaited(() async {
+      await _repo.savePosition(
         fingerprint: widget.docRef.fingerprint,
         lastPage: _currentPage,
         viewMode: _viewMode,
-      ),
-    );
+      );
+      if (thenReloadHome) await _recents.reloadQuietly();
+    }());
   }
 
   // --- pdfrx callbacks ---
 
-  Future<String?> _passwordProvider() => showPasswordPrompt(context);
+  Future<String?> _passwordProvider() {
+    _usedPassword = true;
+    return showPasswordPrompt(context);
+  }
 
   void _onViewerReady(PdfDocument document, PdfViewerController controller) {
     _pageCount = document.pages.length;
@@ -255,6 +286,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
     unawaited(annotate.load());
     unawaited(_repo.recordPageCount(widget.docRef.fingerprint, _pageCount));
     unawaited(_checkTextQuality(source));
+    _scheduleThumbnail(document);
     unawaited(
       document.loadOutline().then((outline) {
         if (mounted && outline.isNotEmpty) {
@@ -268,6 +300,19 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
     }
   }
 
+  /// Saves a small picture of page 1 for Home, once the reader has had time
+  /// to draw the first page, so opening is not slowed down. Skipped for
+  /// password-protected files. Any failure only means "no thumbnail".
+  void _scheduleThumbnail(PdfDocument document) {
+    if (_usedPassword) return;
+    final cache = ref.read(thumbnailCacheProvider);
+    final fingerprint = widget.docRef.fingerprint;
+    Future<void>.delayed(const Duration(milliseconds: 800), () async {
+      if (!mounted || _usedPassword || !identical(_document, document)) return;
+      await cache.saveFirstPage(fingerprint, document);
+    });
+  }
+
   /// Works out whether this PDF has usable text, which decides whether search
   /// and copy are offered at all.
   Future<void> _checkTextQuality(PdfTextSource source) async {
@@ -275,6 +320,20 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
     // The reader may have left, or reloaded onto a different document.
     if (!mounted || !identical(_textSource, source)) return;
     setState(() => _textQuality = quality);
+    _maybeStartListening();
+  }
+
+  /// Acts on Home's Listen button once, when the text check is done: starts
+  /// reading the saved page aloud, or says why it cannot.
+  void _maybeStartListening() {
+    if (!widget.startListening || _autoListenHandled) return;
+    _autoListenHandled = true;
+    if (!_textUsable) {
+      _explainNoTts();
+      return;
+    }
+    setState(() => _ttsActive = true);
+    unawaited(_speakCurrentPage());
   }
 
   void _onPageChanged(int? pageNumber) {
@@ -1077,6 +1136,17 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
               onTextMarkupBlocked: _explainNoTextMarkup,
             ),
           Expanded(child: _buildBody(theme)),
+          if (_searching && _search != null)
+            ListenableBuilder(
+              listenable: _search!,
+              builder: (context, _) => SearchMatchRuler(
+                state: _search!.state,
+                pageCount: _pageCount,
+                currentPage: _currentPage,
+                onPageSelected: (page) =>
+                    unawaited(_controller.goToPage(pageNumber: page)),
+              ),
+            ),
         ],
       ),
     );

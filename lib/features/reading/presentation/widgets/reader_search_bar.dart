@@ -191,10 +191,6 @@ class _ReaderSearchBarState extends State<ReaderSearchBar> {
                 ),
               ),
             Expanded(child: _Status(state: widget.state)),
-            _OptionsMenu(
-              options: widget.options,
-              onChanged: widget.onOptionsChanged,
-            ),
             IconButton(
               icon: const Icon(Icons.keyboard_arrow_up),
               tooltip: l10n.labelSearchPreviousMatch,
@@ -211,6 +207,10 @@ class _ReaderSearchBarState extends State<ReaderSearchBar> {
                   : () => _step(widget.onNext),
             ),
           ],
+        ),
+        _OptionChips(
+          options: widget.options,
+          onChanged: widget.onOptionsChanged,
         ),
       ],
     );
@@ -259,11 +259,11 @@ class _Status extends StatelessWidget {
   }
 }
 
-enum _Option { strict, ignoreAccents, sandhi, phonetic }
-
-/// The complex-script search switches.
-class _OptionsMenu extends StatelessWidget {
-  const _OptionsMenu({required this.options, required this.onChanged});
+/// The complex-script search switches, always on show as a row of chips so
+/// they are found without opening a menu. The row scrolls sideways when the
+/// labels are long (Malayalam, Sanskrit). Each chip's tooltip explains it.
+class _OptionChips extends StatelessWidget {
+  const _OptionChips({required this.options, required this.onChanged});
 
   final SearchOptions options;
   final ValueChanged<SearchOptions> onChanged;
@@ -272,55 +272,50 @@ class _OptionsMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return PopupMenuButton<_Option>(
-      icon: const Icon(Icons.tune),
-      tooltip: l10n.tooltipSearchOptions,
-      onSelected: (option) => onChanged(switch (option) {
-        _Option.strict => options.copyWith(strict: !options.strict),
-        _Option.ignoreAccents => options.copyWith(
-          ignoreAccents: !options.ignoreAccents,
-        ),
-        _Option.sandhi => options.copyWith(sandhi: !options.sandhi),
-        _Option.phonetic => options.copyWith(phonetic: !options.phonetic),
-      }),
-      itemBuilder: (context) => [
-        CheckedPopupMenuItem(
-          value: _Option.sandhi,
-          checked: options.sandhi,
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.descSearchOptionSandhi),
-            subtitle: Text(l10n.descSearchOptionSandhiNote),
+    Widget chip({
+      required String label,
+      required String tooltip,
+      required bool selected,
+      required SearchOptions Function(bool) toggled,
+    }) => FilterChip(
+      label: Text(label),
+      tooltip: tooltip,
+      selected: selected,
+      onSelected: (value) => onChanged(toggled(value)),
+    );
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+      child: Row(
+        spacing: 8,
+        children: [
+          chip(
+            label: l10n.labelSearchChipSoundAlike,
+            tooltip: l10n.descSearchOptionPhoneticNote,
+            selected: options.phonetic,
+            toggled: (v) => options.copyWith(phonetic: v),
           ),
-        ),
-        CheckedPopupMenuItem(
-          value: _Option.phonetic,
-          checked: options.phonetic,
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.labelSearchOptionPhonetic),
-            subtitle: Text(l10n.descSearchOptionPhoneticNote),
+          chip(
+            label: l10n.labelSearchChipJoinedWords,
+            tooltip: l10n.descSearchOptionSandhiNote,
+            selected: options.sandhi,
+            toggled: (v) => options.copyWith(sandhi: v),
           ),
-        ),
-        CheckedPopupMenuItem(
-          value: _Option.strict,
-          checked: options.strict,
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.labelSearchOptionStrict),
-            subtitle: Text(l10n.descSearchOptionStrictNote),
+          chip(
+            label: l10n.labelSearchChipExact,
+            tooltip: l10n.descSearchOptionStrictNote,
+            selected: options.strict,
+            toggled: (v) => options.copyWith(strict: v),
           ),
-        ),
-        CheckedPopupMenuItem(
-          value: _Option.ignoreAccents,
-          checked: options.ignoreAccents,
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.labelSearchOptionIgnoreAccents),
-            subtitle: Text(l10n.descSearchOptionIgnoreAccentsNote),
+          chip(
+            label: l10n.labelSearchChipNoAccents,
+            tooltip: l10n.descSearchOptionIgnoreAccentsNote,
+            selected: options.ignoreAccents,
+            toggled: (v) => options.copyWith(ignoreAccents: v),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

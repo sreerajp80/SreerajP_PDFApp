@@ -31,9 +31,3 @@ final printServiceProvider = Provider<PrintService>(
     ref.watch(pdfBuilderServiceProvider),
   ),
 );
-
-/// Whether this device can print. Drives the Print menu entry so it is never a
-/// dead button (project rule 6).
-final printingAvailableProvider = FutureProvider<bool>(
-  (ref) => ref.watch(printServiceProvider).isAvailable(),
-);

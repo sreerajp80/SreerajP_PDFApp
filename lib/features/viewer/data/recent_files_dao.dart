@@ -9,11 +9,22 @@ class RecentFilesDao {
   final DatabaseExecutor _db;
 
   /// Recent files, newest first, capped at [AppConstants.recentFilesLimit].
+  ///
+  /// Each entry also carries its saved reading page ([RecentFile.lastPage]),
+  /// joined from the reading-positions table, so Home can show progress. A
+  /// LEFT JOIN keeps files that were never read past page 1.
   Future<List<RecentFile>> list() async {
-    final rows = await _db.query(
-      AppConstants.tableRecentFiles,
-      orderBy: 'last_opened_at DESC',
-      limit: AppConstants.recentFilesLimit,
+    const files = AppConstants.tableRecentFiles;
+    const positions = AppConstants.tableReadingPositions;
+    final rows = await _db.rawQuery(
+      '''
+      SELECT f.*, p.last_page AS last_page
+      FROM $files f
+      LEFT JOIN $positions p ON p.fingerprint = f.fingerprint
+      ORDER BY f.last_opened_at DESC
+      LIMIT ?
+      ''',
+      [AppConstants.recentFilesLimit],
     );
     return rows.map(RecentFile.fromRow).toList();
   }
@@ -29,12 +40,9 @@ class RecentFilesDao {
   }
 
   /// Inserts or refreshes a recent entry (updates uri, name, size, timestamp).
+  /// The file's reading position is kept (see [_save]).
   Future<void> upsert(RecentFile file) async {
-    await _db.insert(
-      AppConstants.tableRecentFiles,
-      file.toRow(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await _save(_db, file);
     await _trim();
   }
 
@@ -63,7 +71,8 @@ class RecentFilesDao {
   /// at the same location are removed first: the same [RecentFile.filePath], or
   /// one of [uris] (the links this file was opened or stored with). Their
   /// reading positions go with them (FK cascade), so the changed file starts on
-  /// page 1. Rows with the same fingerprint are left to the normal upsert.
+  /// page 1. A row with the same fingerprint is updated in place, so its
+  /// reading position is kept.
   ///
   /// Removing and saving happen in one transaction when [_db] is a whole
   /// database, so a failure cannot leave the list half-updated.
@@ -81,11 +90,7 @@ class RecentFilesDao {
         where: match.where,
         whereArgs: match.args,
       );
-      await db.insert(
-        AppConstants.tableRecentFiles,
-        file.toRow(),
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await _save(db, file);
     }
 
     final db = _db;
@@ -119,6 +124,26 @@ class RecentFilesDao {
   /// Clears all recent files.
   Future<void> clearAll() async {
     await _db.delete(AppConstants.tableRecentFiles);
+  }
+
+  // Update the row in place, or insert it when there is none.
+  //
+  // Not INSERT OR REPLACE: SQLite carries out REPLACE by deleting the old row,
+  // and with foreign keys ON that delete cascades to `reading_positions`, so
+  // every reopen would lose the saved page. Not INSERT ... ON CONFLICT DO
+  // UPDATE either: that needs SQLite 3.24, and Android 8 (minSdk 26) ships
+  // 3.18. Callers run this inside a transaction where it matters.
+  static Future<void> _save(DatabaseExecutor db, RecentFile file) async {
+    final row = file.toRow();
+    final updated = await db.update(
+      AppConstants.tableRecentFiles,
+      row,
+      where: 'fingerprint = ?',
+      whereArgs: [file.fingerprint],
+    );
+    if (updated == 0) {
+      await db.insert(AppConstants.tableRecentFiles, row);
+    }
   }
 
   // The one "same place, different content" rule, shared by [atLocation] and

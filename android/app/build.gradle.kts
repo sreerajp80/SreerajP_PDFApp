@@ -35,7 +35,8 @@ val dartExecutable = File(
 )
 val projectRootDir = rootProject.projectDir.parentFile
 
-// Runs the Dart scripts that write the About-screen version and build date.
+// Runs the Dart script that writes the About-screen build date. (The version comes
+// from package_info_plus at run time, so no version file is generated.)
 // Gradle 9 removed `project.exec { }`, so the task gets an injected `ExecOperations`
 // instead (flavors guide, "Android Toolchain Baseline"). This also works on Gradle 8.
 abstract class GenerateBuildMetadataTask : DefaultTask() {
@@ -58,11 +59,9 @@ abstract class GenerateBuildMetadataTask : DefaultTask() {
             )
         }
         val rootDir = workingDirectory.get().asFile
-        for (script in listOf("tool/generate_app_version.dart", "tool/generate_build_date.dart")) {
-            execOperations.exec {
-                workingDir = rootDir
-                commandLine(dart.absolutePath, "run", script)
-            }
+        execOperations.exec {
+            workingDir = rootDir
+            commandLine(dart.absolutePath, "run", "tool/generate_build_date.dart")
         }
     }
 }
@@ -74,11 +73,8 @@ val generateBuildMetadata = tasks.register<GenerateBuildMetadataTask>("generateB
     dartExecutablePath.set(dartExecutable.absolutePath)
     workingDirectory.set(projectRootDir)
 
-    inputs.file(projectRootDir.resolve("pubspec.yaml"))
-    inputs.file(projectRootDir.resolve("tool/generate_app_version.dart"))
     inputs.file(projectRootDir.resolve("tool/generate_build_date.dart"))
     inputs.property("metadataBuildDate", LocalDate.now().toString())
-    outputs.file(projectRootDir.resolve("lib/core/constants/app_version.g.dart"))
     outputs.file(projectRootDir.resolve("lib/core/constants/build_date.g.dart"))
 }
 
@@ -118,10 +114,10 @@ android {
         create("dev") {
             dimension = "environment"
             applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
+            versionNameSuffix = "-dev"
         }
         create("prod") {
-            dimension = "environment"
+            dimension = "environment"
         }
     }
 

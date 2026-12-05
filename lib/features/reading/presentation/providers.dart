@@ -7,8 +7,6 @@ import 'package:pdfapp/app/config/providers.dart';
 import 'package:pdfapp/core/constants/app_constants.dart';
 import 'package:pdfapp/core/platform/pdfbox_channel.dart';
 import 'package:pdfapp/core/platform/tts_channel.dart';
-import 'package:pdfapp/features/reading/data/pdf_text_source.dart';
-import 'package:pdfapp/features/reading/data/reading_velocity_service.dart';
 import 'package:pdfapp/features/reading/data/tts_engine.dart';
 import 'package:pdfapp/features/reading/data/tts_service.dart';
 
@@ -37,9 +35,3 @@ final ttsServiceProvider = ChangeNotifierProvider<TtsService>((ref) {
   unawaited(service.refreshVoices());
   return service;
 });
-
-/// Reading velocity tracker provider for real-time speed & time calculation.
-final readingVelocityProvider = ChangeNotifierProvider.autoDispose
-    .family<ReadingVelocityService, PdfTextSource?>((ref, textSource) {
-      return ReadingVelocityService(textSource: textSource);
-    });

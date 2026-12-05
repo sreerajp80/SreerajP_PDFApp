@@ -112,23 +112,11 @@ abstract class AppLocalizations {
   /// **'Folio'**
   String get titleHome;
 
-  /// Empty-state message on Home
-  ///
-  /// In en, this message translates to:
-  /// **'No PDF open yet. Opening files comes in the next phase.'**
-  String get bodyHomeEmpty;
-
   /// Title of the Settings screen
   ///
   /// In en, this message translates to:
   /// **'Settings'**
   String get titleSettings;
-
-  /// Label for the theme setting
-  ///
-  /// In en, this message translates to:
-  /// **'Theme'**
-  String get labelSettingsTheme;
 
   /// System theme option
   ///
@@ -171,12 +159,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get labelOpenSettings;
-
-  /// Tooltip/label to open About
-  ///
-  /// In en, this message translates to:
-  /// **'About'**
-  String get labelOpenAbout;
 
   /// Button to open a PDF via the system picker
   ///
@@ -279,18 +261,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page fit'**
   String get labelPageFit;
-
-  /// Zoom in control
-  ///
-  /// In en, this message translates to:
-  /// **'Zoom in'**
-  String get labelZoomIn;
-
-  /// Zoom out control
-  ///
-  /// In en, this message translates to:
-  /// **'Zoom out'**
-  String get labelZoomOut;
 
   /// Reset zoom to original scale
   ///
@@ -435,12 +405,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is a large PDF, so it opens one page at a time for smoother reading.'**
   String get descLargeFileWarning;
-
-  /// Loading label while the PDF opens
-  ///
-  /// In en, this message translates to:
-  /// **'Opening…'**
-  String get labelLoadingPdf;
 
   /// Affirmative value
   ///
@@ -616,35 +580,11 @@ abstract class AppLocalizations {
   /// **'{current} of {total}'**
   String labelSearchMatchOf(int current, int total);
 
-  /// Shown when the search stopped at the match limit
-  ///
-  /// In en, this message translates to:
-  /// **'Showing the first {count} matches. Try a longer word.'**
-  String descSearchLimitReached(int count);
-
-  /// Tooltip for the search options menu
-  ///
-  /// In en, this message translates to:
-  /// **'Search options'**
-  String get tooltipSearchOptions;
-
-  /// Strict search mode option
-  ///
-  /// In en, this message translates to:
-  /// **'Exact spelling'**
-  String get labelSearchOptionStrict;
-
   /// Explains the strict search mode
   ///
   /// In en, this message translates to:
   /// **'Tell joined and unjoined spellings apart'**
   String get descSearchOptionStrictNote;
-
-  /// Accent-insensitive search option
-  ///
-  /// In en, this message translates to:
-  /// **'Ignore accent marks'**
-  String get labelSearchOptionIgnoreAccents;
 
   /// Explains accent-insensitive search
   ///
@@ -652,23 +592,11 @@ abstract class AppLocalizations {
   /// **'Useful for Sanskrit chant accents'**
   String get descSearchOptionIgnoreAccentsNote;
 
-  /// Sandhi compound search option
-  ///
-  /// In en, this message translates to:
-  /// **'Sandhi compound search'**
-  String get descSearchOptionSandhi;
-
   /// Explains Sandhi search mode
   ///
   /// In en, this message translates to:
   /// **'Find joined or split compound words (Malayalam & Sanskrit)'**
   String get descSearchOptionSandhiNote;
-
-  /// Phonetic sound-alike search option
-  ///
-  /// In en, this message translates to:
-  /// **'Phonetic matching'**
-  String get labelSearchOptionPhonetic;
 
   /// Explains phonetic search mode
   ///
@@ -814,12 +742,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get actionTtsOpenSettings;
 
-  /// Header for the read-aloud settings
-  ///
-  /// In en, this message translates to:
-  /// **'Read aloud'**
-  String get labelSettingsReadAloud;
-
   /// The Malayalam TTS toggle
   ///
   /// In en, this message translates to:
@@ -934,12 +856,6 @@ abstract class AppLocalizations {
   /// **'Form fields'**
   String get actionFormFields;
 
-  /// Message when extraction completes successfully
-  ///
-  /// In en, this message translates to:
-  /// **'Extraction successful'**
-  String get descExtractionSuccess;
-
   /// Message when extraction fails
   ///
   /// In en, this message translates to:
@@ -999,18 +915,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resolution: {dpi} DPI'**
   String descResolution(int dpi);
-
-  /// Column header for field names
-  ///
-  /// In en, this message translates to:
-  /// **'Field Name'**
-  String get labelFieldsNameHeader;
-
-  /// Column header for field values
-  ///
-  /// In en, this message translates to:
-  /// **'Value'**
-  String get labelFieldsValueHeader;
 
   /// Message shown when PDF has no AcroForm fields
   ///
@@ -1924,12 +1828,6 @@ abstract class AppLocalizations {
   /// **'PDFs signed with it will stop showing as trusted.'**
   String get descTrustStoreRemoveExplain;
 
-  /// The picked file could not be parsed as a certificate
-  ///
-  /// In en, this message translates to:
-  /// **'That file is not a certificate the app can read.'**
-  String get descTrustStoreInvalidFile;
-
   /// Warning shown for an expired certificate in the trust store
   ///
   /// In en, this message translates to:
@@ -2140,12 +2038,6 @@ abstract class AppLocalizations {
   /// **'Theme Mode'**
   String get titleThemeMode;
 
-  /// Subtitle of the Theme mode card
-  ///
-  /// In en, this message translates to:
-  /// **'Choose between Light, Dark, System, or Sepia mode'**
-  String get descThemeModeSubtitle;
-
   /// Brief subtitle for the theme mode card
   ///
   /// In en, this message translates to:
@@ -2169,12 +2061,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'App font family and text size'**
   String get descTypographySubtitle;
-
-  /// Description of typography settings
-  ///
-  /// In en, this message translates to:
-  /// **'Customize the app font family and reading text size for better readability across screens.'**
-  String get descTypography;
 
   /// Label for font family picker
   ///
@@ -2296,12 +2182,6 @@ abstract class AppLocalizations {
   /// **'CUSTOM COLOR WHEEL'**
   String get labelCustomColorWheel;
 
-  /// Button to reset color
-  ///
-  /// In en, this message translates to:
-  /// **'Reset to default'**
-  String get labelResetToDefault;
-
   /// Button to reset Light theme accent
   ///
   /// In en, this message translates to:
@@ -2379,24 +2259,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Virtual printer'**
   String get titlePermPrintService;
-
-  /// Reason for virtual print service
-  ///
-  /// In en, this message translates to:
-  /// **'Allows other Android apps to print documents directly to Folio.'**
-  String get descPermPrintServiceReason;
-
-  /// Title for offline guarantee
-  ///
-  /// In en, this message translates to:
-  /// **'Private, no internet'**
-  String get titlePermOffline;
-
-  /// Reason for offline guarantee
-  ///
-  /// In en, this message translates to:
-  /// **'No internet use. Your documents leave this phone only when you send them to your other phone with Device sync.'**
-  String get descPermOfflineReason;
 
   /// Title for TTS query
   ///
@@ -2800,12 +2662,6 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get titleLanguage;
 
-  /// Subtitle of Language settings card
-  ///
-  /// In en, this message translates to:
-  /// **'Choose app language'**
-  String get descLanguageSubtitle;
-
   /// Option to follow system language
   ///
   /// In en, this message translates to:
@@ -2872,12 +2728,6 @@ abstract class AppLocalizations {
   /// **'Default Page Layout'**
   String get titleDefaultPageLayout;
 
-  /// Subtitle for default page layout setting
-  ///
-  /// In en, this message translates to:
-  /// **'Choose how pages are presented when opening documents'**
-  String get descDefaultPageLayoutSubtitle;
-
   /// Continuous vertical scrolling option
   ///
   /// In en, this message translates to:
@@ -2895,12 +2745,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Double-Tap Zoom'**
   String get titleDoubleTapZoom;
-
-  /// Subtitle for double-tap zoom setting
-  ///
-  /// In en, this message translates to:
-  /// **'Action performed on double-tapping a PDF page'**
-  String get descDoubleTapZoomSubtitle;
 
   /// Fit to width zoom option
   ///
@@ -2943,12 +2787,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read Aloud (TTS)'**
   String get titleTtsSettings;
-
-  /// Subtitle of TTS settings card
-  ///
-  /// In en, this message translates to:
-  /// **'Voice, speech speed, pitch, and playback options'**
-  String get descTtsSettingsSubtitle;
 
   /// Title for speech speed slider
   ///
@@ -3016,23 +2854,11 @@ abstract class AppLocalizations {
   /// **'Default Paper Size'**
   String get titleDefaultPaperSize;
 
-  /// Subtitle for default paper size
-  ///
-  /// In en, this message translates to:
-  /// **'Default page dimensions for generated PDFs'**
-  String get descDefaultPaperSizeSubtitle;
-
   /// Title for default color mode
   ///
   /// In en, this message translates to:
   /// **'Default Color Mode'**
   String get titleDefaultColorMode;
-
-  /// Subtitle for default color mode
-  ///
-  /// In en, this message translates to:
-  /// **'Color output for printed documents'**
-  String get descDefaultColorModeSubtitle;
 
   /// Full color option
   ///
@@ -3057,12 +2883,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Default Orientation'**
   String get titleDefaultOrientation;
-
-  /// Subtitle for default orientation
-  ///
-  /// In en, this message translates to:
-  /// **'Page orientation for print jobs'**
-  String get descDefaultOrientationSubtitle;
 
   /// Auto orientation option
   ///
@@ -3178,29 +2998,11 @@ abstract class AppLocalizations {
   /// **'Temporary cache cleared.'**
   String get descTempCacheCleared;
 
-  /// Title for Security & Signatures card
-  ///
-  /// In en, this message translates to:
-  /// **'Signatures & Trust'**
-  String get titleSecuritySettings;
-
-  /// Subtitle for Security & Signatures card
-  ///
-  /// In en, this message translates to:
-  /// **'Digital signature verification and custom certificates'**
-  String get descSecuritySettingsSubtitle;
-
   /// Title for auto-verify signatures toggle
   ///
   /// In en, this message translates to:
   /// **'Auto signature check'**
   String get titleAutoVerifySignatures;
-
-  /// Subtitle for auto-verify signatures toggle
-  ///
-  /// In en, this message translates to:
-  /// **'Automatically check digital signatures when opening signed PDFs'**
-  String get descAutoVerifySignaturesSubtitle;
 
   /// Title for FileProvider capability
   ///
@@ -3279,18 +3081,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allows reading and saving PDFs selected by the user while keeping the rest of the device private.'**
   String get descPermScopedStorageWhatItAchieves;
-
-  /// What print service achieves
-  ///
-  /// In en, this message translates to:
-  /// **'Allows other Android apps to send print jobs directly to Folio to save as PDF.'**
-  String get descPermPrintServiceWhatItAchieves;
-
-  /// What offline guarantee achieves
-  ///
-  /// In en, this message translates to:
-  /// **'Ensures document contents and personal information never leave your device.'**
-  String get descPermOfflineWhatItAchieves;
 
   /// What TTS engine query achieves
   ///
@@ -3436,24 +3226,6 @@ abstract class AppLocalizations {
   /// **'Ensures all other photos, documents, and private data on your device remain completely inaccessible.'**
   String get descPermNoBroadStorageWhatItAchieves;
 
-  /// Title for reading velocity section
-  ///
-  /// In en, this message translates to:
-  /// **'Reading speed'**
-  String get titleReadingVelocity;
-
-  /// Subtitle for reading velocity section
-  ///
-  /// In en, this message translates to:
-  /// **'Calculates remaining reading time based on your reading speed'**
-  String get descReadingVelocitySubtitle;
-
-  /// Reading speed in words per minute
-  ///
-  /// In en, this message translates to:
-  /// **'{wpm} wpm'**
-  String labelReadingSpeed(int wpm);
-
   /// Remaining reading time in current chapter
   ///
   /// In en, this message translates to:
@@ -3465,12 +3237,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{minutes} min left'**
   String labelReadingTimeLeftDoc(int minutes);
-
-  /// Less than a minute left to read
-  ///
-  /// In en, this message translates to:
-  /// **'< 1 min left'**
-  String get labelReadingTimeLessMinute;
 
   /// Toggle to show remaining reading time
   ///
@@ -3496,23 +3262,11 @@ abstract class AppLocalizations {
   /// **'Single-page on phones; dual-page book view on foldables and tablets'**
   String get descViewModeAutoSubtitle;
 
-  /// Title for Malayalam transliteration input helper
-  ///
-  /// In en, this message translates to:
-  /// **'Malayalam keyboard'**
-  String get titleMalayalamHelper;
-
   /// Tooltip for Malayalam input helper button
   ///
   /// In en, this message translates to:
   /// **'Malayalam typing'**
   String get tooltipMalayalamHelper;
-
-  /// Manglish transliteration tab label
-  ///
-  /// In en, this message translates to:
-  /// **'Manglish'**
-  String get labelMalayalamKeypadTabTranslit;
 
   /// Malayalam vowels tab label
   ///
@@ -6279,6 +6033,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signing…'**
   String get descSigning;
+
+  /// Small heading above the Home card for the file the user was last reading
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get labelContinueReading;
+
+  /// Button on the Home continue card: open the file at the saved page
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get actionResume;
+
+  /// Button on the Home continue card: open the file and start reading it aloud
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get actionListen;
+
+  /// Home heading above the row of other recent files
+  ///
+  /// In en, this message translates to:
+  /// **'On your shelf'**
+  String get titleOnYourShelf;
+
+  /// Home link that opens the full list of recent files
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get labelSeeAll;
+
+  /// How much of a file has been read, e.g. '25% read'
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% read'**
+  String descPercentRead(int percent);
+
+  /// Page tools group: organize, split, batch
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange pages'**
+  String get labelGroupArrange;
+
+  /// Page tools group: merge, compress, N-up, booklet
+  ///
+  /// In en, this message translates to:
+  /// **'Combine & shrink'**
+  String get labelGroupCombine;
+
+  /// Page tools group: password, remove password, watermark, trim
+  ///
+  /// In en, this message translates to:
+  /// **'Protect & mark'**
+  String get labelGroupProtect;
+
+  /// Banner at the top of the Page tools sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Your original stays untouched. Every tool saves a new copy.'**
+  String get descOriginalUntouched;
+
+  /// Screen-reader label of the find match ruler: how many pages have matches
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Matches on 1 page} other{Matches on {count} pages}}'**
+  String descSearchRulerSummary(int count);
+
+  /// Find option chip: phonetic sound-alike matching
+  ///
+  /// In en, this message translates to:
+  /// **'Sound-alike'**
+  String get labelSearchChipSoundAlike;
+
+  /// Find option chip: Sandhi joined/split compound words
+  ///
+  /// In en, this message translates to:
+  /// **'Joined words'**
+  String get labelSearchChipJoinedWords;
+
+  /// Find option chip: exact spelling only
+  ///
+  /// In en, this message translates to:
+  /// **'Exact'**
+  String get labelSearchChipExact;
+
+  /// Find option chip: ignore accent marks
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore accents'**
+  String get labelSearchChipNoAccents;
 }
 
 class _AppLocalizationsDelegate

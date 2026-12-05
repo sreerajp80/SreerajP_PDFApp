@@ -93,6 +93,7 @@ cryptographic validation.
 | Opened document copies | Copy of a picked PDF used for rendering | App cache (`cache/opened/`) | Private app sandbox; cleared by the user (Settings → Storage) or the OS (see §13, §17) |
 | Operation outputs | Merged / split / compressed PDF before the user saves it | App cache (`page_ops/`, extraction and printer folders) | Private app sandbox; cleared before the next operation and by the user |
 | Recent files | URI, display name, size, page count, last-opened time, shared-storage path (when known) | sqflite `recent_files` | Private app database; user can clear from Settings |
+| First-page thumbnails | A small PNG of page 1 of each recent file, for Home | App cache (`thumbnails/`) | Document content: private sandbox only, never logged, never made for password-protected PDFs; removed with the recent entry, by "Clear recent files", the cache cleaner and "Delete all data"; orphans swept when Home loads |
 | Reading positions | Page and zoom per document | sqflite `reading_positions` | Private app database; removed with its recent-file row |
 | Annotations | Highlights, notes, ink, bookmarks | sqflite `annotations` | Private app database; user can delete per mark or per file |
 | Trust store certificates | User-trusted signing certificates (DER) | sqflite `trust_store` | Added only after explicit user confirmation; user can remove |

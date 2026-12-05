@@ -2,8 +2,11 @@ package `in`.sreerajp.pdfapp
 
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
+import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.system.Os
@@ -17,7 +20,8 @@ import java.io.File
  * Bridges scoped-storage file opening to Flutter (Phase 1).
  *
  * The app never browses storage. Files come in only through:
- *  - the system picker (`ACTION_OPEN_DOCUMENT`, method `pickPdf`), and
+ *  - the system picker (`ACTION_OPEN_DOCUMENT`, method `pickPdf`), always sent to the
+ *    built-in picker (see [routeToSystemPicker]), and
  *  - "Open with" / share intents (`ACTION_VIEW` / `ACTION_SEND`), streamed on
  *    the [openEventChannel].
  *
@@ -196,6 +200,44 @@ class MainActivity : FlutterActivity() {
     // --- System picker (ACTION_OPEN_DOCUMENT) ---
 
     /**
+     * Finds the phone's built-in system picker for [intent], or `null` if there is none.
+     *
+     * Another installed app can say it handles "open a document" and be set as the
+     * default. Such an app may hand back only short-lived access, so recent files later
+     * fail to reopen. The built-in picker (DocumentsUI) gives lasting access, so we go to
+     * it directly. A package ending in `.documentsui` is preferred by name, because some
+     * phones also ship their own file manager as a system app that answers the request.
+     */
+    private fun systemPickerPackage(intent: Intent): String? {
+        val handlers = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.queryIntentActivities(
+                    intent,
+                    PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()),
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            }
+        } catch (_: Exception) {
+            return null
+        }
+        val systemApps = handlers.mapNotNull { info ->
+            val app = info.activityInfo?.applicationInfo ?: return@mapNotNull null
+            if (app.flags and ApplicationInfo.FLAG_SYSTEM != 0) app.packageName else null
+        }
+        return systemApps.firstOrNull { it.endsWith(".documentsui") } ?: systemApps.firstOrNull()
+    }
+
+    /**
+     * Sends [intent] straight to the system picker when one is found. When none is
+     * found, the intent is left as it is, so the picker still opens (never a dead button).
+     */
+    private fun routeToSystemPicker(intent: Intent) {
+        systemPickerPackage(intent)?.let { intent.setPackage(it) }
+    }
+
+    /**
      * [initialUri], when given, asks the picker to start in that file's folder (used to
      * find a recent file again). The picker may ignore it; that is fine.
      */
@@ -221,6 +263,7 @@ class MainActivity : FlutterActivity() {
             }
         }
         try {
+            routeToSystemPicker(intent)
             startActivityForResult(intent, REQUEST_PICK_PDF)
         } catch (e: Exception) {
             pendingPick = null
@@ -256,6 +299,7 @@ class MainActivity : FlutterActivity() {
             )
         }
         try {
+            routeToSystemPicker(intent)
             startActivityForResult(intent, REQUEST_PICK_FOLDER)
         } catch (e: Exception) {
             pendingPickFolder = null
@@ -391,6 +435,7 @@ class MainActivity : FlutterActivity() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         try {
+            routeToSystemPicker(intent)
             startActivityForResult(intent, REQUEST_PICK_PDFS)
         } catch (e: Exception) {
             pendingPickMulti = null
@@ -423,6 +468,7 @@ class MainActivity : FlutterActivity() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         try {
+            routeToSystemPicker(intent)
             startActivityForResult(intent, REQUEST_PICK_CERT)
         } catch (e: Exception) {
             pendingPickCert = null
@@ -450,6 +496,7 @@ class MainActivity : FlutterActivity() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         try {
+            routeToSystemPicker(intent)
             startActivityForResult(intent, REQUEST_PICK_IMAGE)
         } catch (e: Exception) {
             pendingPickImage = null

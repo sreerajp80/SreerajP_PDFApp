@@ -19,7 +19,6 @@ Commercial or source-available SDKs are **strictly banned** (e.g., Syncfusion, P
 |---|---|---|---|
 | `flutter` | SDK | BSD-3-Clause | UI framework and runtime |
 | `flutter_localizations` | SDK | BSD-3-Clause | `GlobalWidgetsLocalizations` and the generated `AppLocalizations` (en, ml, sa) |
-| `cupertino_icons` | ^2.0.0 | MIT | iOS / Material icon assets |
 | `material_ui` | ^1.11.1 | BSD-3-Clause | Material widgets and `GlobalMaterialLocalizations` (moved out of the SDK in Flutter 3.47, engineering standard §6.1). Flutter team; no network dependencies |
 | `cupertino_ui` | ^1.1.7 | BSD-3-Clause | Cupertino localizations used by the Sanskrit fallback delegate (§8.3.1). Flutter team; no network dependencies |
 | `flutter_riverpod` | ^3.5.0 | MIT | Reactive state management and dependency injection |

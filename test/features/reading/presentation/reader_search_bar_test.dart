@@ -26,9 +26,11 @@ void main() {
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        // Placed the way the reader places it: at the top, taking the height
+        // it needs (not inside a fixed-height app bar).
         home: Scaffold(
-          appBar: AppBar(
-            title: ReaderSearchBar(
+          body: Material(
+            child: ReaderSearchBar(
               state: state,
               options: options,
               onQueryChanged: onQueryChanged ?? (_) {},
@@ -221,9 +223,7 @@ void main() {
         onOptionsChanged: (o) => chosen = o,
       );
 
-      await tester.tap(find.byIcon(Icons.tune));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Exact spelling'));
+      await tester.tap(find.text('Exact'));
       await tester.pumpAndSettle();
 
       expect(chosen?.strict, isTrue);
@@ -240,12 +240,7 @@ void main() {
         onOptionsChanged: (o) => chosen = o,
       );
 
-      await tester.tap(find.byIcon(Icons.tune));
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.text('Sandhi compound search'),
-        warnIfMissed: false,
-      );
+      await tester.tap(find.text('Joined words'));
       await tester.pumpAndSettle();
 
       expect(chosen?.sandhi, isFalse);
@@ -261,12 +256,36 @@ void main() {
         onOptionsChanged: (o) => chosen = o,
       );
 
-      await tester.tap(find.byIcon(Icons.tune));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Phonetic matching'), warnIfMissed: false);
+      await tester.tap(find.text('Sound-alike'));
       await tester.pumpAndSettle();
 
       expect(chosen?.phonetic, isFalse);
+    });
+
+    testWidgets('the options are on show as chips, with no menu to open', (
+      tester,
+    ) async {
+      await pumpBar(tester, const SearchState());
+      expect(find.byType(FilterChip), findsNWidgets(4));
+      expect(find.byIcon(Icons.tune), findsNothing);
+      // The default: sound-alike and joined words on, exact and accents off.
+      final chips = tester
+          .widgetList<FilterChip>(find.byType(FilterChip))
+          .map((c) => c.selected)
+          .toList();
+      expect(chips, [true, true, false, false]);
+    });
+
+    testWidgets('ignoring accents reports the new options', (tester) async {
+      SearchOptions? chosen;
+      await pumpBar(
+        tester,
+        const SearchState(),
+        onOptionsChanged: (o) => chosen = o,
+      );
+      await tester.tap(find.text('Ignore accents'));
+      await tester.pumpAndSettle();
+      expect(chosen?.ignoreAccents, isTrue);
     });
   });
 }

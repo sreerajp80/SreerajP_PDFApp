@@ -16,14 +16,7 @@ class AppLocalizationsSa extends AppLocalizations {
   String get titleHome => 'ग्रन्थः';
 
   @override
-  String get bodyHomeEmpty =>
-      'अद्यापि किमपि PDF न उद्घाटितम्। सञ्चिकानामुद्घाटनम् अग्रिमचरणे भविष्यति।';
-
-  @override
   String get titleSettings => 'विन्यासः';
-
-  @override
-  String get labelSettingsTheme => 'वर्णपरिपार्टी';
 
   @override
   String get labelThemeSystem => 'तन्त्रमूलम्';
@@ -45,9 +38,6 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get labelOpenSettings => 'विन्यासः';
-
-  @override
-  String get labelOpenAbout => 'विषयपरिचयः';
 
   @override
   String get labelOpenPdf => 'PDF उद्घात्यताम्';
@@ -110,12 +100,6 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get labelPageFit => 'पृष्ठसङ्कोचः';
-
-  @override
-  String get labelZoomIn => 'विस्तार्यताम्';
-
-  @override
-  String get labelZoomOut => 'सङ्कोच्यताम्';
 
   @override
   String get labelResetZoom => 'आकारः प्रत्यवस्थाप्यताम्';
@@ -193,9 +177,6 @@ class AppLocalizationsSa extends AppLocalizations {
   @override
   String get descLargeFileWarning =>
       'इदं बृहत् PDF वर्तते, अतः सुगमपठनाय युगपदेकमेव पृष्ठमुद्घाट्यते।';
-
-  @override
-  String get labelLoadingPdf => 'उद्घाट्यते…';
 
   @override
   String get labelYes => 'आम्';
@@ -287,36 +268,16 @@ class AppLocalizationsSa extends AppLocalizations {
   }
 
   @override
-  String descSearchLimitReached(int count) {
-    return 'प्राथमिकाः $count परिणामाः दृश्यन्ते। दीर्घतरं पदं प्रयुज्यताम्।';
-  }
-
-  @override
-  String get tooltipSearchOptions => 'अन्वेषणविकल्पाः';
-
-  @override
-  String get labelSearchOptionStrict => 'सटीकाक्षरविन्यासः';
-
-  @override
   String get descSearchOptionStrictNote =>
       'संयुक्त-असंयुक्त-रूपयोर्भेदः क्रियताम्';
-
-  @override
-  String get labelSearchOptionIgnoreAccents => 'स्वरचिह्नान्युपेक्ष्यन्ताम्';
 
   @override
   String get descSearchOptionIgnoreAccentsNote =>
       'संस्कृतवैदिकस्वरचिह्नोपेक्षायामुपयुक्तम्';
 
   @override
-  String get descSearchOptionSandhi => 'सन्धियुक्तपदान्वेषणम्';
-
-  @override
   String get descSearchOptionSandhiNote =>
       'सन्धियुक्त-पदच्छेद-रूपान्वेषणम् (मलयाल-संस्कृतयोः)';
-
-  @override
-  String get labelSearchOptionPhonetic => 'ध्वनिसाम्यान्वेषणम्';
 
   @override
   String get descSearchOptionPhoneticNote =>
@@ -406,9 +367,6 @@ class AppLocalizationsSa extends AppLocalizations {
   String get actionTtsOpenSettings => 'विन्यासः';
 
   @override
-  String get labelSettingsReadAloud => 'उच्चैःपठनम्';
-
-  @override
   String get labelSettingsMalayalamVoice => 'मलयालवाणी';
 
   @override
@@ -474,9 +432,6 @@ class AppLocalizationsSa extends AppLocalizations {
   String get actionFormFields => 'प्रपत्रक्षेत्राणि';
 
   @override
-  String get descExtractionSuccess => 'निष्कासनं सम्पन्नम्';
-
-  @override
   String get errorExtractionFailed => 'निष्कासनं विफलम्';
 
   @override
@@ -509,12 +464,6 @@ class AppLocalizationsSa extends AppLocalizations {
   String descResolution(int dpi) {
     return 'विभेदनम्: $dpi DPI';
   }
-
-  @override
-  String get labelFieldsNameHeader => 'क्षेत्रनाम';
-
-  @override
-  String get labelFieldsValueHeader => 'मूल्यम्';
 
   @override
   String get emptyFormFieldsFound =>
@@ -1039,10 +988,6 @@ class AppLocalizationsSa extends AppLocalizations {
       'अनेनाङ्कितानि PDF-पत्राणि विश्वस्तत्वेन न दर्शयिष्यन्ते।';
 
   @override
-  String get descTrustStoreInvalidFile =>
-      'सा सञ्चिका अस्यानुप्रयोगस्य पठनाहं प्रमाणपत्रं न भवति।';
-
-  @override
   String get descTrustStoreExpiredWarning => 'अस्य प्रमाणपत्रस्य कालोऽतीतः।';
 
   @override
@@ -1169,10 +1114,6 @@ class AppLocalizationsSa extends AppLocalizations {
   String get titleThemeMode => 'वर्णपरिपार्टीप्रकारः';
 
   @override
-  String get descThemeModeSubtitle =>
-      'प्रकाशमय-अन्धकारमय-तन्त्रमूल-कपिशप्रकारेषु वृणुताम्';
-
-  @override
   String get descThemeModeCardSubtitle =>
       'प्रकाशमयं, अन्धकारमयं, तन्त्रमूलं वा वृणुताम्';
 
@@ -1186,10 +1127,6 @@ class AppLocalizationsSa extends AppLocalizations {
   @override
   String get descTypographySubtitle =>
       'अनुप्रयोगस्य लिपिमुद्रा पाठ्यांशपरिमाणं च';
-
-  @override
-  String get descTypography =>
-      'पटलेषु सुगमपठनाय लिपिमुद्रां पाठ्यांशपरिमाणं चानुकूलयतु।';
 
   @override
   String get labelTypographyFont => 'लिपिमुद्रा';
@@ -1255,9 +1192,6 @@ class AppLocalizationsSa extends AppLocalizations {
   String get labelCustomColorWheel => 'इच्छानुगुणवर्णचक्रम्';
 
   @override
-  String get labelResetToDefault => 'मूलरूपं प्रत्यवस्थाप्यताम्';
-
-  @override
   String get descResetLightToDefault => 'प्रकाशमयपरिपार्टी प्रत्यवस्थाप्यताम्';
 
   @override
@@ -1299,17 +1233,6 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get titlePermPrintService => 'PDF मुद्रणसेवा';
-
-  @override
-  String get descPermPrintServiceReason =>
-      'अन्यानुप्रयोगेभ्यो मुद्रणकार्यं प्राप्य PDF रूपेण रक्षति।';
-
-  @override
-  String get titlePermOffline => 'गोपनीयम्, अन्तर्जालरहितम्';
-
-  @override
-  String get descPermOfflineReason =>
-      'अन्तर्जालोपयोगः नास्ति। यन्त्रसमन्वयेन भवतः अपरं दूरभाषं प्रति प्रेषणे एव भवतः पत्राणि अस्मात् दूरभाषात् बहिः गच्छन्ति।';
 
   @override
   String get titlePermTts => 'पाठ्यांशोच्चारणयन्त्रम् (TTS)';
@@ -1556,9 +1479,6 @@ class AppLocalizationsSa extends AppLocalizations {
   String get titleLanguage => 'भाषा';
 
   @override
-  String get descLanguageSubtitle => 'अनुप्रयोगभाषा वृणुताम्';
-
-  @override
   String get labelLanguageSystem => 'तन्त्रमूलम्';
 
   @override
@@ -1595,10 +1515,6 @@ class AppLocalizationsSa extends AppLocalizations {
   String get titleDefaultPageLayout => 'मूलभूतपृष्ठविन्यासः';
 
   @override
-  String get descDefaultPageLayoutSubtitle =>
-      'लेख्योद्घाटने पृष्ठप्रदर्शनावस्था वृणुताम्';
-
-  @override
   String get labelLayoutContinuous => 'निरन्तरप्रवाहः';
 
   @override
@@ -1606,10 +1522,6 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get titleDoubleTapZoom => 'द्विस्पर्शविस्तारः';
-
-  @override
-  String get descDoubleTapZoomSubtitle =>
-      'PDF-पृष्ठे द्विस्पर्शेन कर्तव्यं कर्म';
 
   @override
   String get labelZoomFitWidth => 'विस्तारानुकूलम्';
@@ -1633,10 +1545,6 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get titleTtsSettings => 'उच्चैःपठनम् (TTS)';
-
-  @override
-  String get descTtsSettingsSubtitle =>
-      'वाणी, वाग्गतिः, स्वरतारता, वाचनविकल्पाश्च';
 
   @override
   String get titleTtsSpeechRate => 'वाग्गतिः';
@@ -1678,14 +1586,7 @@ class AppLocalizationsSa extends AppLocalizations {
   String get titleDefaultPaperSize => 'मूलभूतपत्रपरिमाणम्';
 
   @override
-  String get descDefaultPaperSizeSubtitle =>
-      'निर्मितानां PDF-पत्राणां मूलभूतायतनम्';
-
-  @override
   String get titleDefaultColorMode => 'मूलभूतवर्णप्रकारः';
-
-  @override
-  String get descDefaultColorModeSubtitle => 'मुद्रितपत्राणां वर्णनिर्गमः';
 
   @override
   String get labelColorModeColor => 'सवर्णम्';
@@ -1698,9 +1599,6 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get titleDefaultOrientation => 'मूलभूतदिक्';
-
-  @override
-  String get descDefaultOrientationSubtitle => 'मुद्रणकार्याय पृष्ठदिक्';
 
   @override
   String get labelOrientationAuto => 'स्वयम् (मूलानुकूलम्)';
@@ -1769,18 +1667,7 @@ class AppLocalizationsSa extends AppLocalizations {
   String get descTempCacheCleared => 'अनुप्रयोगक्षणिकसञ्चयः शोधितः।';
 
   @override
-  String get titleSecuritySettings => 'हस्ताक्षराणि विश्वासश्च';
-
-  @override
-  String get descSecuritySettingsSubtitle =>
-      'अङ्कीयहस्ताक्षरपरीक्षा इच्छानुगुणप्रमाणपत्राणि च';
-
-  @override
   String get titleAutoVerifySignatures => 'हस्ताक्षराणां स्वयम्परीक्षा';
-
-  @override
-  String get descAutoVerifySignaturesSubtitle =>
-      'हस्ताक्षरित-PDF-पत्राणामुद्घाटनेऽङ्कीयहस्ताक्षराणि स्वयमेव परीक्षन्ताम्';
 
   @override
   String get titlePermFileProvider => 'सुरक्षितसञ्चिकाप्रदाता';
@@ -1829,14 +1716,6 @@ class AppLocalizationsSa extends AppLocalizations {
   @override
   String get descPermScopedStorageWhatItAchieves =>
       'यन्त्रस्य इतरभागानां गोपनीयतां रक्षता उपयोक्तृचयनित-PDF-पत्राणां पठनं रक्षणं च करोति।';
-
-  @override
-  String get descPermPrintServiceWhatItAchieves =>
-      'अन्येभ्यः अनुप्रयोगेभ्यः ग्रन्थ-अनुप्रयोगं प्रति मुद्रणं प्रेषयित्वा PDF रूपेण रक्षितुमनुमन्यते।';
-
-  @override
-  String get descPermOfflineWhatItAchieves =>
-      'भवतः पत्राणि व्यैक्तिकविवरणानि चास्माद् यन्त्रात् कदापि न बहिर्यान्तीति निश्चिनोति।';
 
   @override
   String get descPermTtsWhatItAchieves =>
@@ -1924,18 +1803,6 @@ class AppLocalizationsSa extends AppLocalizations {
       'यन्त्रे स्थितानि अन्यानि चित्राणि, पत्राणि, वैयक्तिकदत्तांशश्च सर्वथाऽप्रवेश्या भवन्तीति निश्चिनोति।';
 
   @override
-  String get titleReadingVelocity => 'पठनगतिः समयगणनं च';
-
-  @override
-  String get descReadingVelocitySubtitle =>
-      'भवतः पठनगतिमाधृत्य अवशिष्टपठनसमयं गणयति';
-
-  @override
-  String labelReadingSpeed(int wpm) {
-    return '$wpm wpm';
-  }
-
-  @override
   String descReadingTimeLeftChapter(int minutes) {
     return 'अध्याये $minutes निमेषाः अवशिष्टाः';
   }
@@ -1944,9 +1811,6 @@ class AppLocalizationsSa extends AppLocalizations {
   String labelReadingTimeLeftDoc(int minutes) {
     return '$minutes निमेषाः अवशिष्टाः';
   }
-
-  @override
-  String get labelReadingTimeLessMinute => '< १ निमेषः अवशिष्टः';
 
   @override
   String get descReadingTimeEstimatesToggle => 'पठनसमयगणनम्';
@@ -1963,13 +1827,7 @@ class AppLocalizationsSa extends AppLocalizations {
       'दूरवाण्यामेकपृष्ठं; फलके पुटपटले च पुस्तकवद् द्विपृष्ठम्';
 
   @override
-  String get titleMalayalamHelper => 'मलयालकुञ्जीपटलसाहाय्यकम्';
-
-  @override
   String get tooltipMalayalamHelper => 'मलयाललेखनसाहाय्यम्';
-
-  @override
-  String get labelMalayalamKeypadTabTranslit => 'मङ्ग्लिश';
 
   @override
   String get labelMalayalamKeypadTabVowels => 'स्वराः';
@@ -3560,4 +3418,60 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get descSigning => 'हस्ताक्षरं क्रियते…';
+
+  @override
+  String get labelContinueReading => 'पठनानुवर्तनम्';
+
+  @override
+  String get actionResume => 'पुनरारभ्यताम्';
+
+  @override
+  String get actionListen => 'श्रूयताम्';
+
+  @override
+  String get titleOnYourShelf => 'ग्रन्थफलकम्';
+
+  @override
+  String get labelSeeAll => 'सर्वं दृश्यताम्';
+
+  @override
+  String descPercentRead(int percent) {
+    return '$percent% पठितम्';
+  }
+
+  @override
+  String get labelGroupArrange => 'पृष्ठव्यवस्था';
+
+  @override
+  String get labelGroupCombine => 'संयोजनं संक्षेपणं च';
+
+  @override
+  String get labelGroupProtect => 'रक्षणम् अङ्कनं च';
+
+  @override
+  String get descOriginalUntouched =>
+      'मूलसञ्चिका अपरिवर्तिता तिष्ठति। प्रत्येकं साधनं नूतनां प्रतिलिपिं रक्षति।';
+
+  @override
+  String descSearchRulerSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पृष्ठेषु साम्यानि',
+      one: 'एकस्मिन् पृष्ठे साम्यानि',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelSearchChipSoundAlike => 'ध्वनिसाम्यम्';
+
+  @override
+  String get labelSearchChipJoinedWords => 'सन्धिपदानि';
+
+  @override
+  String get labelSearchChipExact => 'यथावत्';
+
+  @override
+  String get labelSearchChipNoAccents => 'स्वरचिह्नोपेक्षा';
 }

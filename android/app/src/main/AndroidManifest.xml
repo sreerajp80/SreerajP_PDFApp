@@ -197,5 +197,19 @@
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
         </intent>
+        <!-- File and folder pickers. MainActivity sends these requests straight to the
+             built-in system picker (DocumentsUI), because another app set as the default
+             may give only short-lived access, and recent files then fail to reopen. To
+             find the system picker on Android 11+, the app must declare what it looks for.
+             The mimeType is needed: the system picker's filter asks for a type, so a query
+             without one would not match it. -->
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT"/>
+            <category android:name="android.intent.category.OPENABLE"/>
+            <data android:mimeType="*/*"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT_TREE"/>
+        </intent>
     </queries>
 </manifest>

@@ -483,7 +483,7 @@ licenses is in [dependencies.md](dependencies.md).
 | PDF rendering | `pdfrx` (pdfium — Google's BSD PDF engine) |
 | Page ops + data (native) | PdfBox-Android (Apache 2.0) via a Kotlin channel |
 | Signature crypto (native) | Bouncy Castle (`jdk15to18`) + Android `CertPathValidator` |
-| File pick / SAF / save / share | Native channel in `MainActivity` (`ACTION_OPEN_DOCUMENT`, `ACTION_CREATE_DOCUMENT`, share sheet) — no package |
+| File pick / SAF / save / share | Native channel in `MainActivity` (`ACTION_OPEN_DOCUMENT`, `ACTION_OPEN_DOCUMENT_TREE`, `ACTION_CREATE_DOCUMENT`, share sheet) — no package. Open requests are sent straight to the built-in system picker (DocumentsUI), so a third-party default app cannot take them and hand back short-lived access |
 | Local DB | `sqflite` (+ `sqflite_common_ffi` in tests) |
 | Preferences (non-secret) | `shared_preferences` |
 | Text-to-Speech | `flutter_tts` + a native `TtsHandler` for voice checks / install |

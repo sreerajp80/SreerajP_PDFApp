@@ -4,16 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfapp/app/routing/app_router.dart';
-import 'package:pdfapp/core/errors/app_exception.dart';
-import 'package:pdfapp/core/errors/user_error_message.dart';
 import 'package:pdfapp/core/platform/open_document_channel.dart';
-import 'package:pdfapp/features/nearby_transfer/domain/send_item.dart';
-import 'package:pdfapp/features/viewer/domain/pdf_document_ref.dart';
 import 'package:pdfapp/features/viewer/domain/recent_file.dart';
 import 'package:pdfapp/features/viewer/presentation/providers.dart';
+import 'package:pdfapp/features/viewer/presentation/widgets/continue_reading_card.dart';
+import 'package:pdfapp/features/viewer/presentation/widgets/recent_file_opener.dart';
+import 'package:pdfapp/features/viewer/presentation/widgets/recent_shelf.dart';
 import 'package:pdfapp/l10n/app_localizations.dart';
 
-/// Home: open a PDF (system picker) and reopen from the recent-files list.
+/// Home, the Library: a "Continue reading" card for the file last read (its
+/// first page, how far the reader got, Resume and Listen), a shelf of the
+/// other recent files as page covers, a link to the full list, and the Open
+/// PDF button (system picker).
 ///
 /// Also the landing point for "Open with" / share intents: the launch intent is
 /// consumed once on start, and shared files that arrive while running are
@@ -27,33 +29,9 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with RecentFileOpener<HomeScreen> {
   StreamSubscription<IncomingContent>? _incomingSub;
-  bool _busy = false;
-
-  /// Recent files picked for sending (by fingerprint). Not empty means Home is
-  /// in selection mode: a long-press starts it, taps add or remove files.
-  final Set<String> _selected = {};
-
-  void _toggleSelected(RecentFile file) {
-    setState(() {
-      if (!_selected.remove(file.fingerprint)) _selected.add(file.fingerprint);
-    });
-  }
-
-  void _clearSelection() => setState(_selected.clear);
-
-  /// Opens the Send screen with the selected recent files.
-  void _sendSelected(List<RecentFile> files) {
-    final items = [
-      for (final f in files)
-        if (_selected.contains(f.fingerprint))
-          SendItem(name: f.displayName, uri: f.uri),
-    ];
-    _clearSelection();
-    if (items.isEmpty) return;
-    context.pushNamed(AppRoute.sendFiles.name, extra: items);
-  }
 
   @override
   void initState() {
@@ -90,7 +68,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _handleIncoming(IncomingContent content) async {
     switch (content) {
       case IncomingPdf(:final document):
-        await _guardedOpen(
+        await guardedOpen(
           () => ref.read(pdfRepositoryProvider).openFromIntent(document),
         );
       case IncomingImages():
@@ -100,193 +78,176 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _openWithPicker() async {
-    await _guardedOpen(() => ref.read(pdfRepositoryProvider).openWithPicker());
-  }
-
-  /// Reopens a recent file. If that fails (most often because short "Open
-  /// with" access ended when the app closed), offers to find the file again
-  /// or remove it, instead of a dead end.
-  Future<void> _openRecent(RecentFile recent) async {
-    final repo = ref.read(pdfRepositoryProvider);
-    final opened = await _guardedOpen(
-      () => repo.openFromRecent(recent),
-      showErrors: false,
-    );
-    if (opened || !mounted) return;
-
-    final choice = await showDialog<_ReopenChoice>(
-      context: context,
-      builder: (context) => _ReopenFailedDialog(fileName: recent.displayName),
-    );
-    if (!mounted) return;
-    switch (choice) {
-      case _ReopenChoice.find:
-        await _guardedOpen(
-          () => repo.relocateRecent(recent),
-          onError: (l10n) => l10n.errorReopenFailed,
-        );
-      case _ReopenChoice.remove:
-        await ref.read(recentFilesProvider.notifier).remove(recent.fingerprint);
-      case null:
-        break;
-    }
-  }
-
-  /// Runs an open action with a busy guard, error handling, navigation, and a
-  /// recents refresh. [open] returns null when the user cancelled the picker.
-  ///
-  /// Returns false only when opening failed. Errors are shown as a snack bar
-  /// unless [showErrors] is false (the caller then handles the failure).
-  Future<bool> _guardedOpen(
-    Future<PdfDocumentRef?> Function() open, {
-    String Function(AppLocalizations l10n)? onError,
-    bool showErrors = true,
-  }) async {
-    if (_busy) return true;
-    setState(() => _busy = true);
-    final l10n = AppLocalizations.of(context);
-    try {
-      final ref0 = await open();
-      if (ref0 == null || !mounted) return true;
-      await ref.read(recentFilesProvider.notifier).refresh();
-      if (!mounted) return true;
-      await context.pushNamed(AppRoute.viewer.name, extra: ref0);
-      // Timestamp changed on reopen — refresh ordering when we come back.
-      if (mounted) await ref.read(recentFilesProvider.notifier).refresh();
-      return true;
-    } on AppException catch (e) {
-      if (mounted && showErrors) {
-        final message =
-            onError?.call(l10n) ??
-            userErrorMessage(l10n, e, fallback: l10n.errorOpenFailed);
-        _showError(message);
-      }
-      return false;
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  void _showError(String message) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.clearSnackBars();
-    messenger.showSnackBar(
-      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
-    );
+    await guardedOpen(() => ref.read(pdfRepositoryProvider).openWithPicker());
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final recents = ref.watch(recentFilesProvider);
-    final selecting = _selected.isNotEmpty;
 
-    return PopScope(
-      // Back first leaves selection mode, then leaves Home as usual.
-      canPop: !selecting,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && selecting) _clearSelection();
-      },
-      child: Scaffold(
-        appBar: selecting
-            ? AppBar(
-                leading: IconButton(
-                  icon: const Icon(Icons.close),
-                  tooltip: l10n.tooltipCancelSelection,
-                  onPressed: _clearSelection,
-                ),
-                title: Text(l10n.labelSelectedCount(_selected.length)),
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.send_to_mobile_outlined),
-                    tooltip: l10n.actionSendNearby,
-                    onPressed: () =>
-                        _sendSelected(recents.value ?? const <RecentFile>[]),
-                  ),
-                ],
-              )
-            : AppBar(
-                title: Text(l10n.titleHome),
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.settings_outlined),
-                    tooltip: l10n.labelOpenSettings,
-                    onPressed: () => context.pushNamed(AppRoute.settings.name),
-                  ),
-                ],
-              ),
-        floatingActionButton: selecting
-            ? null
-            : FloatingActionButton.extended(
-                onPressed: _busy ? null : _openWithPicker,
-                icon: const Icon(Icons.file_open_outlined),
-                label: Text(l10n.labelOpenPdf),
-              ),
-        body: Column(
-          children: [
-            if (_busy) const LinearProgressIndicator(),
-            Expanded(
-              child: recents.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => _EmptyRecents(message: l10n.emptyRecentFiles),
-                data: (files) => files.isEmpty
-                    ? _EmptyRecents(message: l10n.emptyRecentFiles)
-                    : _RecentsList(
-                        files: files,
-                        selected: _selected,
-                        onOpen: (f) =>
-                            selecting ? _toggleSelected(f) : _openRecent(f),
-                        onLongPress: _toggleSelected,
-                        onRemove: (f) => ref
-                            .read(recentFilesProvider.notifier)
-                            .remove(f.fingerprint),
-                      ),
-              ),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.titleHome),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: l10n.labelOpenSettings,
+            onPressed: () => context.pushNamed(AppRoute.settings.name),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: busy ? null : _openWithPicker,
+        icon: const Icon(Icons.file_open_outlined),
+        label: Text(l10n.labelOpenPdf),
+      ),
+      body: Column(
+        children: [
+          if (busy) const LinearProgressIndicator(),
+          Expanded(
+            child: recents.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, _) => _EmptyRecents(message: l10n.emptyRecentFiles),
+              data: (files) => files.isEmpty
+                  ? _EmptyRecents(message: l10n.emptyRecentFiles)
+                  : _Library(
+                      files: files,
+                      enabled: !busy,
+                      onOpen: openRecent,
+                      onListen: (f) => openRecent(f, listen: true),
+                      onLongPress: showRecentActions,
+                      onSeeAll: () => context.pushNamed(AppRoute.recents.name),
+                    ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-enum _ReopenChoice { find, remove }
+/// The Library body: the continue card, then the shelf of other files. On a
+/// wide screen (landscape, tablet) the card sits beside the shelf.
+class _Library extends StatelessWidget {
+  const _Library({
+    required this.files,
+    required this.enabled,
+    required this.onOpen,
+    required this.onListen,
+    required this.onLongPress,
+    required this.onSeeAll,
+  });
 
-/// Shown when a recent file cannot be reopened. Explains why and offers a way
-/// forward, so the recents row is never a dead button.
-class _ReopenFailedDialog extends StatelessWidget {
-  const _ReopenFailedDialog({required this.fileName});
+  final List<RecentFile> files;
+  final bool enabled;
+  final ValueChanged<RecentFile> onOpen;
+  final ValueChanged<RecentFile> onListen;
+  final ValueChanged<RecentFile> onLongPress;
+  final VoidCallback onSeeAll;
 
-  final String fileName;
+  /// How many files the shelf shows; the rest are under "See all".
+  static const int shelfLimit = 12;
+
+  /// Width from which the card and the shelf sit side by side.
+  static const double wideBreakpoint = 640;
+
+  @override
+  Widget build(BuildContext context) {
+    // The newest file the reader has a saved page for. A file opened but never
+    // given a saved page waits on the shelf.
+    RecentFile? current;
+    for (final f in files) {
+      if (f.lastPage != null) {
+        current = f;
+        break;
+      }
+    }
+    final continueFile = current;
+    final shelfFiles = [
+      for (final f in files)
+        if (!identical(f, continueFile)) f,
+    ].take(shelfLimit).toList();
+
+    final card = continueFile == null
+        ? null
+        : ContinueReadingCard(
+            file: continueFile,
+            enabled: enabled,
+            onResume: () => onOpen(continueFile),
+            onListen: () => onListen(continueFile),
+            onLongPress: () => onLongPress(continueFile),
+          );
+    final shelf = shelfFiles.isEmpty
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ShelfHeader(onSeeAll: onSeeAll),
+              RecentShelf(
+                files: shelfFiles,
+                enabled: enabled,
+                onOpen: onOpen,
+                onLongPress: onLongPress,
+              ),
+            ],
+          );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= wideBreakpoint && card != null;
+        return ListView(
+          // Room at the bottom so the Open PDF button covers nothing.
+          padding: const EdgeInsets.only(top: 8, bottom: 96),
+          children: [
+            if (wide)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 16),
+                    child: SizedBox(width: 380, child: card),
+                  ),
+                  if (shelf != null) Expanded(child: shelf),
+                ],
+              )
+            else ...[
+              if (card != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: card,
+                ),
+              if (card != null && shelf != null) const SizedBox(height: 16),
+              ?shelf,
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ShelfHeader extends StatelessWidget {
+  const _ShelfHeader({required this.onSeeAll});
+
+  final VoidCallback onSeeAll;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.titleReopenFailed),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+      child: Row(
         children: [
-          Text(fileName, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 12),
-          Text(l10n.helpReopenFailed),
+          Expanded(
+            child: Text(
+              l10n.titleOnYourShelf,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          TextButton(onPressed: onSeeAll, child: Text(l10n.labelSeeAll)),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.actionCancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(_ReopenChoice.remove),
-          child: Text(l10n.labelRemoveFromRecents),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_ReopenChoice.find),
-          child: Text(l10n.labelFindFileAgain),
-        ),
-      ],
     );
   }
 }
@@ -314,78 +275,6 @@ class _EmptyRecents extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _RecentsList extends StatelessWidget {
-  const _RecentsList({
-    required this.files,
-    required this.selected,
-    required this.onOpen,
-    required this.onLongPress,
-    required this.onRemove,
-  });
-
-  /// Every row looks the same: whether a file can still be opened is found
-  /// out only when it is tapped (the reopen dialog then offers a way out).
-  /// A start-up check was tried and removed — it could not tell a deleted
-  /// file from lost permission, and showed short-term links as fine.
-  final List<RecentFile> files;
-
-  /// Fingerprints of the selected files. Not empty means selection mode.
-  final Set<String> selected;
-  final ValueChanged<RecentFile> onOpen;
-  final ValueChanged<RecentFile> onLongPress;
-  final ValueChanged<RecentFile> onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8),
-          child: Text(
-            l10n.titleRecentFiles,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        Expanded(
-          child: ListView.builder(
-            itemCount: files.length,
-            itemBuilder: (context, index) {
-              final file = files[index];
-              final pages = file.pageCount;
-              final isSelected = selected.contains(file.fingerprint);
-              return ListTile(
-                selected: isSelected,
-                leading: selected.isNotEmpty
-                    ? Icon(
-                        isSelected
-                            ? Icons.check_circle
-                            : Icons.radio_button_unchecked,
-                      )
-                    : const Icon(Icons.picture_as_pdf_outlined),
-                title: Text(file.displayName, overflow: TextOverflow.ellipsis),
-                subtitle: pages == null
-                    ? null
-                    : Text(l10n.descPageCount(pages)),
-                trailing: selected.isEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.close),
-                        tooltip: l10n.labelRemoveFromRecents,
-                        onPressed: () => onRemove(file),
-                      )
-                    : null,
-                onTap: () => onOpen(file),
-                onLongPress: () => onLongPress(file),
-              );
-            },
-          ),
-        ),
-      ],
     );
   }
 }

@@ -70,9 +70,6 @@ class PdfBuilderService {
     return _pdfBox.textToPdf(text.text, out);
   }
 
-  /// True when [text] can be written into a PDF at all.
-  Future<bool> canWriteText(String text) => _pdfBox.canWriteTextToPdf(text);
-
   /// Saves [sourcePath] to a user-chosen location. Returns the saved name, or
   /// null if the user cancelled.
   Future<String?> saveToDevice(String sourcePath, String suggestedName) =>

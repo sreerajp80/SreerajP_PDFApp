@@ -55,6 +55,90 @@ void main() {
     expect(list.first.lastOpenedAt.millisecondsSinceEpoch, 9000);
   });
 
+  group('reading progress', () {
+    test('list carries the saved page and works out progress', () async {
+      await dao.upsert(file('a', 1000));
+      await dao.setPageCount('a', 20);
+      await ReadingPositionDao(appDb.database).save(
+        ReadingPosition(
+          fingerprint: 'a',
+          lastPage: 5,
+          viewMode: PdfViewMode.continuous,
+          updatedAt: DateTime.fromMillisecondsSinceEpoch(2000),
+        ),
+      );
+      final got = (await dao.list()).single;
+      expect(got.lastPage, 5);
+      expect(got.progress, closeTo(0.25, 1e-9));
+      expect(got.progressPercent, 25);
+    });
+
+    test('upsert of a file already listed keeps its saved page', () async {
+      // INSERT OR REPLACE would delete the row and, through the FK cascade,
+      // its reading position. Reopening a file must not lose the page.
+      await dao.upsert(file('a', 1000));
+      await ReadingPositionDao(appDb.database).save(
+        ReadingPosition(
+          fingerprint: 'a',
+          lastPage: 5,
+          viewMode: PdfViewMode.continuous,
+          updatedAt: DateTime.fromMillisecondsSinceEpoch(2000),
+        ),
+      );
+
+      await dao.upsert(file('a', 9000));
+
+      final got = (await dao.list()).single;
+      expect(got.lastPage, 5);
+      expect(got.lastOpenedAt.millisecondsSinceEpoch, 9000);
+    });
+
+    test('a file never read has no last page and no progress', () async {
+      await dao.upsert(file('a', 1000));
+      await dao.setPageCount('a', 20);
+      final got = (await dao.list()).single;
+      expect(got.lastPage, isNull);
+      expect(got.progress, isNull);
+    });
+
+    test('progress is unknown without a page count', () async {
+      final f = RecentFile(
+        fingerprint: 'x',
+        uri: 'content://x',
+        displayName: 'x.pdf',
+        sizeBytes: 1,
+        lastOpenedAt: _epoch,
+        lastPage: 3,
+      );
+      expect(f.progress, isNull);
+    });
+
+    test('progress never goes past 100%', () async {
+      final f = RecentFile(
+        fingerprint: 'x',
+        uri: 'content://x',
+        displayName: 'x.pdf',
+        sizeBytes: 1,
+        lastOpenedAt: _epoch,
+        pageCount: 4,
+        lastPage: 9,
+      );
+      expect(f.progressPercent, 100);
+    });
+
+    test('toRow leaves out the joined last page', () {
+      final f = RecentFile(
+        fingerprint: 'x',
+        uri: 'content://x',
+        displayName: 'x.pdf',
+        sizeBytes: 1,
+        lastOpenedAt: _epoch,
+        lastPage: 3,
+      );
+      expect(f.toRow().containsKey('last_page'), isFalse);
+    });
+  });
+
   test('setPageCount stores the count', () async {
     await dao.upsert(file('a', 1000));
     await dao.setPageCount('a', 42);
@@ -188,6 +272,42 @@ void main() {
       expect(found, isEmpty);
     });
 
+    test('reopening the same content keeps its reading position', () async {
+      final positions = ReadingPositionDao(appDb.database);
+      await dao.upsertAtLocation(at('a', filePath: path));
+      await dao.setPageCount('a', 21);
+      await positions.save(
+        ReadingPosition(
+          fingerprint: 'a',
+          lastPage: 15,
+          viewMode: PdfViewMode.single,
+          updatedAt: DateTime.fromMillisecondsSinceEpoch(1000),
+        ),
+      );
+
+      // As PdfRepository._prepare writes it: the known page count carried over.
+      await dao.upsertAtLocation(
+        RecentFile(
+          fingerprint: 'a',
+          uri: 'content://a',
+          displayName: 'doc.pdf',
+          sizeBytes: 100,
+          pageCount: 21,
+          lastOpenedAt: DateTime.fromMillisecondsSinceEpoch(9000),
+          filePath: path,
+        ),
+      );
+
+      final saved = await positions.byFingerprint('a');
+      expect(saved, isNotNull);
+      expect(saved!.lastPage, 15);
+      expect(saved.viewMode, PdfViewMode.single);
+      final got = (await dao.list()).single;
+      expect(got.lastPage, 15);
+      expect(got.pageCount, 21);
+      expect(got.lastOpenedAt.millisecondsSinceEpoch, 9000);
+    });
+
     test('the old reading position goes with the replaced entry', () async {
       final positions = ReadingPositionDao(appDb.database);
       await dao.upsertAtLocation(at('old', filePath: path));
@@ -207,3 +327,5 @@ void main() {
     });
   });
 }
+
+final _epoch = DateTime.fromMillisecondsSinceEpoch(0);

@@ -178,23 +178,4 @@ void main() {
       );
     });
   });
-
-  group('PdfBuilderService.canWriteText', () {
-    test('passes the answer through', () async {
-      mockPdfBox((call) async {
-        expect(call.method, 'canWriteTextToPdf');
-        return false;
-      });
-
-      expect(await sut.canWriteText('മലയാളം'), isFalse);
-    });
-
-    test('says no when the platform side is missing', () async {
-      mockPdfBox((call) async {
-        throw PlatformException(code: 'whatever');
-      });
-
-      expect(await sut.canWriteText('hello'), isFalse);
-    });
-  });
 }

@@ -16,14 +16,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get titleHome => 'Folio';
 
   @override
-  String get bodyHomeEmpty =>
-      'No PDF open yet. Opening files comes in the next phase.';
-
-  @override
   String get titleSettings => 'Settings';
-
-  @override
-  String get labelSettingsTheme => 'Theme';
 
   @override
   String get labelThemeSystem => 'System';
@@ -45,9 +38,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelOpenSettings => 'Settings';
-
-  @override
-  String get labelOpenAbout => 'About';
 
   @override
   String get labelOpenPdf => 'Open PDF';
@@ -110,12 +100,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelPageFit => 'Page fit';
-
-  @override
-  String get labelZoomIn => 'Zoom in';
-
-  @override
-  String get labelZoomOut => 'Zoom out';
 
   @override
   String get labelResetZoom => 'Reset zoom';
@@ -194,9 +178,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get descLargeFileWarning =>
       'This is a large PDF, so it opens one page at a time for smoother reading.';
-
-  @override
-  String get labelLoadingPdf => 'Opening…';
 
   @override
   String get labelYes => 'Yes';
@@ -288,36 +269,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String descSearchLimitReached(int count) {
-    return 'Showing the first $count matches. Try a longer word.';
-  }
-
-  @override
-  String get tooltipSearchOptions => 'Search options';
-
-  @override
-  String get labelSearchOptionStrict => 'Exact spelling';
-
-  @override
   String get descSearchOptionStrictNote =>
       'Tell joined and unjoined spellings apart';
-
-  @override
-  String get labelSearchOptionIgnoreAccents => 'Ignore accent marks';
 
   @override
   String get descSearchOptionIgnoreAccentsNote =>
       'Useful for Sanskrit chant accents';
 
   @override
-  String get descSearchOptionSandhi => 'Sandhi compound search';
-
-  @override
   String get descSearchOptionSandhiNote =>
       'Find joined or split compound words (Malayalam & Sanskrit)';
-
-  @override
-  String get labelSearchOptionPhonetic => 'Phonetic matching';
 
   @override
   String get descSearchOptionPhoneticNote =>
@@ -407,9 +368,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionTtsOpenSettings => 'Settings';
 
   @override
-  String get labelSettingsReadAloud => 'Read aloud';
-
-  @override
   String get labelSettingsMalayalamVoice => 'Malayalam voice';
 
   @override
@@ -475,9 +433,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionFormFields => 'Form fields';
 
   @override
-  String get descExtractionSuccess => 'Extraction successful';
-
-  @override
   String get errorExtractionFailed => 'Extraction failed';
 
   @override
@@ -510,12 +465,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String descResolution(int dpi) {
     return 'Resolution: $dpi DPI';
   }
-
-  @override
-  String get labelFieldsNameHeader => 'Field Name';
-
-  @override
-  String get labelFieldsValueHeader => 'Value';
 
   @override
   String get emptyFormFieldsFound =>
@@ -1032,10 +981,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'PDFs signed with it will stop showing as trusted.';
 
   @override
-  String get descTrustStoreInvalidFile =>
-      'That file is not a certificate the app can read.';
-
-  @override
   String get descTrustStoreExpiredWarning => 'This certificate has expired.';
 
   @override
@@ -1163,10 +1108,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get titleThemeMode => 'Theme Mode';
 
   @override
-  String get descThemeModeSubtitle =>
-      'Choose between Light, Dark, System, or Sepia mode';
-
-  @override
   String get descThemeModeCardSubtitle => 'Select Light, Dark, or System';
 
   @override
@@ -1178,10 +1119,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get descTypographySubtitle => 'App font family and text size';
-
-  @override
-  String get descTypography =>
-      'Customize the app font family and reading text size for better readability across screens.';
 
   @override
   String get labelTypographyFont => 'Font';
@@ -1246,9 +1183,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelCustomColorWheel => 'CUSTOM COLOR WHEEL';
 
   @override
-  String get labelResetToDefault => 'Reset to default';
-
-  @override
   String get descResetLightToDefault => 'Reset Light to default';
 
   @override
@@ -1291,17 +1225,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get titlePermPrintService => 'Virtual printer';
-
-  @override
-  String get descPermPrintServiceReason =>
-      'Allows other Android apps to print documents directly to Folio.';
-
-  @override
-  String get titlePermOffline => 'Private, no internet';
-
-  @override
-  String get descPermOfflineReason =>
-      'No internet use. Your documents leave this phone only when you send them to your other phone with Device sync.';
 
   @override
   String get titlePermTts => 'Speech engine';
@@ -1548,9 +1471,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get titleLanguage => 'Language';
 
   @override
-  String get descLanguageSubtitle => 'Choose app language';
-
-  @override
   String get labelLanguageSystem => 'System Default';
 
   @override
@@ -1587,10 +1507,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get titleDefaultPageLayout => 'Default Page Layout';
 
   @override
-  String get descDefaultPageLayoutSubtitle =>
-      'Choose how pages are presented when opening documents';
-
-  @override
   String get labelLayoutContinuous => 'Continuous Scroll';
 
   @override
@@ -1598,10 +1514,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get titleDoubleTapZoom => 'Double-Tap Zoom';
-
-  @override
-  String get descDoubleTapZoomSubtitle =>
-      'Action performed on double-tapping a PDF page';
 
   @override
   String get labelZoomFitWidth => 'Fit to Width';
@@ -1625,10 +1537,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get titleTtsSettings => 'Read Aloud (TTS)';
-
-  @override
-  String get descTtsSettingsSubtitle =>
-      'Voice, speech speed, pitch, and playback options';
 
   @override
   String get titleTtsSpeechRate => 'Speech Rate';
@@ -1671,15 +1579,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get titleDefaultPaperSize => 'Default Paper Size';
 
   @override
-  String get descDefaultPaperSizeSubtitle =>
-      'Default page dimensions for generated PDFs';
-
-  @override
   String get titleDefaultColorMode => 'Default Color Mode';
-
-  @override
-  String get descDefaultColorModeSubtitle =>
-      'Color output for printed documents';
 
   @override
   String get labelColorModeColor => 'Color';
@@ -1692,10 +1592,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get titleDefaultOrientation => 'Default Orientation';
-
-  @override
-  String get descDefaultOrientationSubtitle =>
-      'Page orientation for print jobs';
 
   @override
   String get labelOrientationAuto => 'Auto (Match Source)';
@@ -1763,18 +1659,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get descTempCacheCleared => 'Temporary cache cleared.';
 
   @override
-  String get titleSecuritySettings => 'Signatures & Trust';
-
-  @override
-  String get descSecuritySettingsSubtitle =>
-      'Digital signature verification and custom certificates';
-
-  @override
   String get titleAutoVerifySignatures => 'Auto signature check';
-
-  @override
-  String get descAutoVerifySignaturesSubtitle =>
-      'Automatically check digital signatures when opening signed PDFs';
 
   @override
   String get titlePermFileProvider => 'Secure File Provider';
@@ -1823,14 +1708,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get descPermScopedStorageWhatItAchieves =>
       'Allows reading and saving PDFs selected by the user while keeping the rest of the device private.';
-
-  @override
-  String get descPermPrintServiceWhatItAchieves =>
-      'Allows other Android apps to send print jobs directly to Folio to save as PDF.';
-
-  @override
-  String get descPermOfflineWhatItAchieves =>
-      'Ensures document contents and personal information never leave your device.';
 
   @override
   String get descPermTtsWhatItAchieves =>
@@ -1919,18 +1796,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ensures all other photos, documents, and private data on your device remain completely inaccessible.';
 
   @override
-  String get titleReadingVelocity => 'Reading speed';
-
-  @override
-  String get descReadingVelocitySubtitle =>
-      'Calculates remaining reading time based on your reading speed';
-
-  @override
-  String labelReadingSpeed(int wpm) {
-    return '$wpm wpm';
-  }
-
-  @override
   String descReadingTimeLeftChapter(int minutes) {
     return '$minutes min left in chapter';
   }
@@ -1939,9 +1804,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String labelReadingTimeLeftDoc(int minutes) {
     return '$minutes min left';
   }
-
-  @override
-  String get labelReadingTimeLessMinute => '< 1 min left';
 
   @override
   String get descReadingTimeEstimatesToggle => 'Reading Time Estimates';
@@ -1958,13 +1820,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Single-page on phones; dual-page book view on foldables and tablets';
 
   @override
-  String get titleMalayalamHelper => 'Malayalam keyboard';
-
-  @override
   String get tooltipMalayalamHelper => 'Malayalam typing';
-
-  @override
-  String get labelMalayalamKeypadTabTranslit => 'Manglish';
 
   @override
   String get labelMalayalamKeypadTabVowels => 'Vowels';
@@ -3544,4 +3400,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get descSigning => 'Signing…';
+
+  @override
+  String get labelContinueReading => 'Continue reading';
+
+  @override
+  String get actionResume => 'Resume';
+
+  @override
+  String get actionListen => 'Listen';
+
+  @override
+  String get titleOnYourShelf => 'On your shelf';
+
+  @override
+  String get labelSeeAll => 'See all';
+
+  @override
+  String descPercentRead(int percent) {
+    return '$percent% read';
+  }
+
+  @override
+  String get labelGroupArrange => 'Arrange pages';
+
+  @override
+  String get labelGroupCombine => 'Combine & shrink';
+
+  @override
+  String get labelGroupProtect => 'Protect & mark';
+
+  @override
+  String get descOriginalUntouched =>
+      'Your original stays untouched. Every tool saves a new copy.';
+
+  @override
+  String descSearchRulerSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Matches on $count pages',
+      one: 'Matches on 1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get labelSearchChipSoundAlike => 'Sound-alike';
+
+  @override
+  String get labelSearchChipJoinedWords => 'Joined words';
+
+  @override
+  String get labelSearchChipExact => 'Exact';
+
+  @override
+  String get labelSearchChipNoAccents => 'Ignore accents';
 }

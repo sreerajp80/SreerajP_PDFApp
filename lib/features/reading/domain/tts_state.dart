@@ -85,14 +85,6 @@ class TtsStatus {
   bool get isPaused => playback == TtsPlaybackState.paused;
   bool get isIdle => playback == TtsPlaybackState.idle;
 
-  /// Whether Malayalam will really be used: switched on *and* installed.
-  bool get malayalamUsable =>
-      malayalamEnabled && malayalam == TtsVoiceState.ready;
-
-  /// True when nothing can be read aloud at all, so the controls must say so.
-  bool get canSpeak =>
-      english == TtsVoiceState.ready || malayalam == TtsVoiceState.ready;
-
   TtsStatus copyWith({
     TtsPlaybackState? playback,
     TtsVoiceState? english,
