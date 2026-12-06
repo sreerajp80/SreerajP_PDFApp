@@ -46,16 +46,13 @@ class PageOpsResultDialog extends ConsumerWidget {
         stackTrace: st,
       );
       if (context.mounted) {
+        // No "Try again" button: a snackbar sits under this dialog's
+        // barrier, so its button cannot be tapped while the dialog is open.
+        // The dialog's own Save button tries again.
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               userErrorMessage(l10n, e, fallback: l10n.errorSaveFailed),
-            ),
-            action: SnackBarAction(
-              label: l10n.actionTryAgain,
-              onPressed: () {
-                if (context.mounted) _save(context, ref);
-              },
             ),
           ),
         );

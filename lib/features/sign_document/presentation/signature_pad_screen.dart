@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfapp/core/errors/user_error_message.dart';
 import 'package:pdfapp/core/logging/app_logger.dart';
+import 'package:pdfapp/core/widgets/discard_changes_dialog.dart';
 import 'package:pdfapp/features/sign_document/domain/saved_signature.dart';
 import 'package:pdfapp/features/sign_document/domain/signature_image_tools.dart';
 import 'package:pdfapp/features/sign_document/presentation/providers.dart';
@@ -15,6 +16,10 @@ import 'package:pdfapp/l10n/app_localizations.dart';
 /// Pops with the new [LoadedSignature] after **Save**, or null on back. Only the
 /// strokes are saved — the pad's white paper, hint and line are not — so the
 /// picture has a see-through background.
+///
+/// Back with strokes on the pad asks first, so a drawn signature is never lost
+/// by accident. The paper also keeps clear of the system back-gesture strips at
+/// the screen's sides, so a stroke cannot start inside one.
 class SignaturePadScreen extends ConsumerStatefulWidget {
   const SignaturePadScreen({super.key});
 
@@ -64,6 +69,17 @@ class _SignaturePadScreenState extends ConsumerState<SignaturePadScreen> {
   }
 
   void _clear() => setState(_strokes.clear);
+
+  /// Back was pressed while strokes are on the pad: leave only if the user
+  /// agrees to lose them.
+  Future<void> _confirmLeave() async {
+    final l10n = AppLocalizations.of(context);
+    final discard = await showDiscardChangesDialog(
+      context,
+      body: l10n.bodyDiscardSignature,
+    );
+    if (discard && mounted) Navigator.of(context).pop();
+  }
 
   Future<void> _save() async {
     if (_strokes.isEmpty || _saving) return;
@@ -134,134 +150,153 @@ class _SignaturePadScreenState extends ConsumerState<SignaturePadScreen> {
       l10n.labelColorRed,
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.titleDrawSignature),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.undo),
-            tooltip: l10n.actionUndo,
-            onPressed: _strokes.isEmpty || _saving ? null : _undo,
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_sweep_outlined),
-            tooltip: l10n.actionClear,
-            onPressed: _strokes.isEmpty || _saving ? null : _clear,
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Material(
-                  // Paper stays white in dark mode too: it is what the ink is
-                  // drawn against, and the inks are dark.
-                  color: Colors.white,
-                  elevation: 1,
-                  borderRadius: BorderRadius.circular(12),
-                  clipBehavior: Clip.antiAlias,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final size = constraints.biggest;
-                      Offset clampTo(Offset p) => Offset(
-                        p.dx.clamp(0.0, size.width),
-                        p.dy.clamp(0.0, size.height),
-                      );
-                      return Semantics(
-                        label: l10n.descSignHere,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onPanStart: _saving
-                              ? null
-                              : (d) => _start(clampTo(d.localPosition)),
-                          onPanUpdate: _saving
-                              ? null
-                              : (d) => _extend(clampTo(d.localPosition)),
-                          child: CustomPaint(
-                            size: size,
-                            painter: _PadPainter(
-                              strokes: _strokes,
-                              hint: l10n.descSignHere,
-                              hintStyle: theme.textTheme.bodyMedium!.copyWith(
-                                color: Colors.black38,
-                              ),
-                              showHint: _strokes.isEmpty,
-                              // Repaint on every change of the stroke list.
-                              version: _strokes.fold<int>(
-                                _strokes.length,
-                                (sum, s) => sum + s.points.length,
+    // With gesture navigation, a swipe that starts in a side strip is the
+    // system back gesture. Keep the paper out of those strips (they are 0 with
+    // button navigation, so the layout does not change there).
+    final gestureInsets = MediaQuery.systemGestureInsetsOf(context);
+    const edge = 12.0;
+
+    return PopScope(
+      canPop: _strokes.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || _saving) return;
+        _confirmLeave();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.titleDrawSignature),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.undo),
+              tooltip: l10n.actionUndo,
+              onPressed: _strokes.isEmpty || _saving ? null : _undo,
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete_sweep_outlined),
+              tooltip: l10n.actionClear,
+              onPressed: _strokes.isEmpty || _saving ? null : _clear,
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    math.max(edge, gestureInsets.left),
+                    edge,
+                    math.max(edge, gestureInsets.right),
+                    edge,
+                  ),
+                  child: Material(
+                    // Paper stays white in dark mode too: it is what the ink is
+                    // drawn against, and the inks are dark.
+                    color: Colors.white,
+                    elevation: 1,
+                    borderRadius: BorderRadius.circular(12),
+                    clipBehavior: Clip.antiAlias,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final size = constraints.biggest;
+                        Offset clampTo(Offset p) => Offset(
+                          p.dx.clamp(0.0, size.width),
+                          p.dy.clamp(0.0, size.height),
+                        );
+                        return Semantics(
+                          label: l10n.descSignHere,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onPanStart: _saving
+                                ? null
+                                : (d) => _start(clampTo(d.localPosition)),
+                            onPanUpdate: _saving
+                                ? null
+                                : (d) => _extend(clampTo(d.localPosition)),
+                            child: CustomPaint(
+                              size: size,
+                              painter: _PadPainter(
+                                strokes: _strokes,
+                                hint: l10n.descSignHere,
+                                hintStyle: theme.textTheme.bodyMedium!.copyWith(
+                                  color: Colors.black38,
+                                ),
+                                showHint: _strokes.isEmpty,
+                                // Repaint on every change of the stroke list.
+                                version: _strokes.fold<int>(
+                                  _strokes.length,
+                                  (sum, s) => sum + s.points.length,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Wrap(
-                spacing: 16,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                alignment: WrapAlignment.center,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var i = 0; i < _inks.length; i++)
-                        _InkButton(
-                          color: _inks[i],
-                          selected: _ink == _inks[i],
-                          tooltip: inkNames[i],
-                          onTap: () => setState(() => _ink = _inks[i]),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Wrap(
+                  spacing: 16,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < _inks.length; i++)
+                          _InkButton(
+                            color: _inks[i],
+                            selected: _ink == _inks[i],
+                            tooltip: inkNames[i],
+                            onTap: () => setState(() => _ink = _inks[i]),
+                          ),
+                      ],
+                    ),
+                    SegmentedButton<double>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: _thin,
+                          label: Text(l10n.labelPenThin),
                         ),
-                    ],
-                  ),
-                  SegmentedButton<double>(
-                    showSelectedIcon: false,
-                    segments: [
-                      ButtonSegment(
-                        value: _thin,
-                        label: Text(l10n.labelPenThin),
-                      ),
-                      ButtonSegment(
-                        value: _medium,
-                        label: Text(l10n.labelPenMedium),
-                      ),
-                      ButtonSegment(
-                        value: _thick,
-                        label: Text(l10n.labelPenThick),
-                      ),
-                    ],
-                    selected: {_width},
-                    onSelectionChanged: (v) => setState(() => _width = v.first),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _strokes.isEmpty || _saving ? null : _save,
-                  icon: _saving
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.check),
-                  label: Text(l10n.actionSave),
+                        ButtonSegment(
+                          value: _medium,
+                          label: Text(l10n.labelPenMedium),
+                        ),
+                        ButtonSegment(
+                          value: _thick,
+                          label: Text(l10n.labelPenThick),
+                        ),
+                      ],
+                      selected: {_width},
+                      onSelectionChanged: (v) =>
+                          setState(() => _width = v.first),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _strokes.isEmpty || _saving ? null : _save,
+                    icon: _saving
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.check),
+                    label: Text(l10n.actionSave),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -5,6 +5,27 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfapp/core/platform/pdfbox_channel.dart';
 import 'package:pdfapp/features/extraction/data/extraction_service.dart';
+import 'package:pdfapp/features/reading/data/pdf_text_extractor.dart';
+
+/// Records what it was asked for and answers with fixed text, so the test needs
+/// no native pdfium.
+class _FakeTextReader implements PdfFileTextReader {
+  _FakeTextReader(this.text);
+
+  final String text;
+  final calls = <({String path, String? password, int? start, int? end})>[];
+
+  @override
+  Future<String> readText(
+    String path, {
+    String? password,
+    int? startPage,
+    int? endPage,
+  }) async {
+    calls.add((path: path, password: password, start: startPage, end: endPage));
+    return text;
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,24 +62,35 @@ void main() {
   final sut = ExtractionService(pdfBoxChannel);
 
   group('ExtractionService', () {
-    test('extractText delegates to channel', () async {
+    test('extractText reads through the text reader, not PdfBox', () async {
       mockChannel((call) async {
-        expect(call.method, 'extractText');
-        return 'extracted plain text';
+        fail('PdfBox must not be called for text, got ${call.method}');
       });
+      final reader = _FakeTextReader('മൂല ശ്ലോകം');
+      final service = ExtractionService(pdfBoxChannel, textReader: reader);
 
-      final result = await sut.extractText(
+      final result = await service.extractText(
         '/path/to/doc.pdf',
+        password: 'pw',
         startPage: 1,
         endPage: 2,
       );
-      expect(result, 'extracted plain text');
+
+      expect(result, 'മൂല ശ്ലോകം');
+      expect(reader.calls, hasLength(1));
+      expect(reader.calls.single.path, '/path/to/doc.pdf');
+      expect(reader.calls.single.password, 'pw');
+      expect(reader.calls.single.start, 1);
+      expect(reader.calls.single.end, 2);
     });
 
-    test('extractTextToFile writes file and returns path', () async {
-      mockChannel((call) async => 'short text');
+    test('extractTextToFile writes the text and returns the path', () async {
+      final service = ExtractionService(
+        pdfBoxChannel,
+        textReader: _FakeTextReader('short text'),
+      );
 
-      final path = await sut.extractTextToFile('/path/to/doc.pdf');
+      final path = await service.extractTextToFile('/path/to/doc.pdf');
       expect(path, contains('extracted_text_'));
       expect(path, endsWith('.txt'));
 

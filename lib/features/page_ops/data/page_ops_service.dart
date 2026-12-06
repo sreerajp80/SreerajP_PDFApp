@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdfapp/core/files/output_file_name.dart';
 import 'package:pdfapp/core/platform/open_document_channel.dart';
 import 'package:pdfapp/core/platform/pdfbox_channel.dart';
+import 'package:pdfapp/features/reading/data/pdf_text_extractor.dart';
 import 'package:pdfapp/features/reading/presentation/providers.dart';
 import 'package:pdfapp/features/viewer/presentation/providers.dart';
 
@@ -14,10 +15,18 @@ import 'package:pdfapp/features/viewer/presentation/providers.dart';
 /// then the caller either saves it to a user-chosen location or shares it. The
 /// source PDF is only ever read (copy-on-write).
 class PageOpsService {
-  PageOpsService(this._pdfBox, this._openChannel);
+  PageOpsService(
+    this._pdfBox,
+    this._openChannel, {
+    this._textReader = const PdfiumFileTextReader(),
+  });
 
   final PdfBoxChannel _pdfBox;
   final OpenDocumentChannel _openChannel;
+
+  /// Reads text for batch "Extract text" with pdfium, the same text search
+  /// uses (PdfBox garbles many Malayalam fonts).
+  final PdfFileTextReader _textReader;
 
   /// Returns (and creates) the page-ops output directory in the cache folder.
   Future<Directory> _outputDir() async {
@@ -310,7 +319,7 @@ class PageOpsService {
             );
             break;
           case BatchOpType.extractText:
-            final text = await _pdfBox.extractText(doc.cachePath);
+            final text = await _textReader.readText(doc.cachePath);
             final txtFile = File(
               await OutputFileName.uniquePath(
                 dir,

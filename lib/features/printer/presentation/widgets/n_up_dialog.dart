@@ -67,25 +67,12 @@ class _NUpDialogState extends ConsumerState<NUpDialog> {
       );
       if (mounted) {
         setState(() => _working = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              userErrorMessage(l10n, e, fallback: l10n.errorOpFailed),
-            ),
-            action: SnackBarAction(
-              label: l10n.actionTryAgain,
-              onPressed: () {
-                if (mounted && !_working) _generateAndSave();
-              },
-            ),
-          ),
-        );
+        _showError(e);
       }
     }
   }
 
   Future<void> _printDirect() async {
-    final l10n = AppLocalizations.of(context);
     setState(() => _working = true);
 
     try {
@@ -110,21 +97,23 @@ class _NUpDialogState extends ConsumerState<NUpDialog> {
       );
       if (mounted) {
         setState(() => _working = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              userErrorMessage(l10n, e, fallback: l10n.errorOpFailed),
-            ),
-            action: SnackBarAction(
-              label: l10n.actionTryAgain,
-              onPressed: () {
-                if (mounted && !_working) _printDirect();
-              },
-            ),
-          ),
-        );
+        _showError(e);
       }
     }
+  }
+
+  /// Shows why the job failed. No "Try again" button: a snackbar sits under
+  /// this dialog's barrier, so its button cannot be tapped while the dialog
+  /// is open. The dialog's own Save and Print buttons try again.
+  void _showError(Object error) {
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          userErrorMessage(l10n, error, fallback: l10n.errorOpFailed),
+        ),
+      ),
+    );
   }
 
   @override

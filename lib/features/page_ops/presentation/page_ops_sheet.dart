@@ -16,27 +16,47 @@ import 'package:pdfapp/l10n/app_localizations.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 /// Opens the Phase 4 & Phase 11 "Page tools" bottom sheet for the open document.
+///
+/// [context] is the calling screen's. Split, Compress and Merge close the
+/// sheet before they run, so they show their progress, result and errors on
+/// this screen instead of on the closed sheet. [showMessage] shows a message
+/// that belongs to the calling screen (pass `ScreenSnackBars.showScreenSnackBar`),
+/// so a "Try again" message goes away when that screen closes.
 Future<void> showPageOpsSheet(
   BuildContext context, {
   required String path,
   required String displayName,
   required PdfDocument document,
+  required ValueChanged<SnackBar> showMessage,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) =>
-        _PageOpsSheet(path: path, displayName: displayName, document: document),
+    builder: (_) => _PageOpsSheet(
+      hostContext: context,
+      showMessage: showMessage,
+      path: path,
+      displayName: displayName,
+      document: document,
+    ),
   );
 }
 
 class _PageOpsSheet extends ConsumerWidget {
   const _PageOpsSheet({
+    required this.hostContext,
+    required this.showMessage,
     required this.path,
     required this.displayName,
     required this.document,
   });
+
+  /// The screen that opened the sheet. It outlives the sheet.
+  final BuildContext hostContext;
+
+  /// Shows a message owned by [hostContext]'s screen.
+  final ValueChanged<SnackBar> showMessage;
 
   final String path;
 
@@ -50,6 +70,9 @@ class _PageOpsSheet extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final pageCount = document.pages.length;
+    final subtitleStyle = theme.textTheme.bodyMedium?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
 
     void openDialog(Widget dialog) {
       Navigator.of(context).pop();
@@ -178,13 +201,23 @@ class _PageOpsSheet extends ConsumerWidget {
           children: [
             Text(l10n.titlePageTools, style: theme.textTheme.titleLarge),
             const SizedBox(height: 2),
-            Text(
-              '$displayName · ${l10n.descPageCount(pageCount)}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
+            // Only the name shrinks, so a long name never hides the count.
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: subtitleStyle,
+                  ),
+                ),
+                Text(
+                  ' · ${l10n.descPageCount(pageCount)}',
+                  maxLines: 1,
+                  style: subtitleStyle,
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             // The promise every tool here keeps (copy-on-write).
@@ -241,8 +274,8 @@ class _PageOpsSheet extends ConsumerWidget {
     // The open document goes first, then the picked files in the order chosen.
     final paths = [path, ...picked.map((d) => d.cachePath)];
     await _runWithProgress(
-      context,
-      ref,
+      hostContext,
+      service,
       title: l10n.titleMergeDone,
       run: () async => [await service.merge(paths, displayName: displayName)],
     );
@@ -253,8 +286,8 @@ class _PageOpsSheet extends ConsumerWidget {
     final service = ref.read(pageOpsServiceProvider);
     Navigator.of(context).pop(); // close the sheet
     await _runWithProgress(
-      context,
-      ref,
+      hostContext,
+      service,
       title: l10n.titleSplitDone,
       run: () => service.split(path, displayName: displayName),
     );
@@ -265,8 +298,8 @@ class _PageOpsSheet extends ConsumerWidget {
     final service = ref.read(pageOpsServiceProvider);
     Navigator.of(context).pop(); // close the sheet
     await _runWithProgress(
-      context,
-      ref,
+      hostContext,
+      service,
       title: l10n.titleCompressDone,
       note: l10n.descCompressBestEffortNote,
       run: () async => [await service.compress(path, displayName: displayName)],
@@ -274,18 +307,22 @@ class _PageOpsSheet extends ConsumerWidget {
   }
 
   /// Runs [run] behind a blocking progress dialog, then shows the result.
+  ///
+  /// [context] must be the host screen's, never the sheet's: the sheet is
+  /// already closed, and its context goes away while [run] is still working.
   Future<void> _runWithProgress(
     BuildContext context,
-    WidgetRef ref, {
+    PageOpsService service, {
     required String title,
     String? note,
     required Future<List<String>> Function() run,
   }) async {
     final l10n = AppLocalizations.of(context);
-    final service = ref.read(pageOpsServiceProvider);
     await service.clearOutputCache();
     if (!context.mounted) return;
 
+    // showDialog uses the root navigator, so the progress dialog is closed
+    // on the root navigator too.
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -304,10 +341,9 @@ class _PageOpsSheet extends ConsumerWidget {
     try {
       final outputs = await run();
       if (!context.mounted) return;
-      Navigator.of(context).pop(); // close progress
+      Navigator.of(context, rootNavigator: true).pop(); // close progress
       if (outputs.isEmpty) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.errorOpFailed)));
+        showMessage(SnackBar(content: Text(l10n.errorOpFailed)));
         return;
       }
       await showDialog<void>(
@@ -322,8 +358,9 @@ class _PageOpsSheet extends ConsumerWidget {
         stackTrace: st,
       );
       if (!context.mounted) return;
-      Navigator.of(context).pop(); // close progress
-      ScaffoldMessenger.of(context).showSnackBar(
+      Navigator.of(context, rootNavigator: true).pop(); // close progress
+      // Owned by the host screen, so it is removed when that screen closes.
+      showMessage(
         SnackBar(
           content: Text(
             userErrorMessage(l10n, e, fallback: l10n.errorOpFailed),
@@ -334,7 +371,7 @@ class _PageOpsSheet extends ConsumerWidget {
               if (!context.mounted) return;
               _runWithProgress(
                 context,
-                ref,
+                service,
                 title: title,
                 note: note,
                 run: run,

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfapp/core/errors/user_error_message.dart';
 import 'package:pdfapp/core/logging/app_logger.dart';
+import 'package:pdfapp/core/widgets/discard_changes_dialog.dart';
+import 'package:pdfapp/core/widgets/screen_snack_bars.dart';
 import 'package:pdfapp/features/page_ops/data/page_ops_service.dart';
 import 'package:pdfapp/features/page_ops/presentation/widgets/page_ops_result_dialog.dart';
 import 'package:pdfapp/l10n/app_localizations.dart';
@@ -38,7 +40,8 @@ class OrganizePagesScreen extends ConsumerStatefulWidget {
       _OrganizePagesScreenState();
 }
 
-class _OrganizePagesScreenState extends ConsumerState<OrganizePagesScreen> {
+class _OrganizePagesScreenState extends ConsumerState<OrganizePagesScreen>
+    with ScreenSnackBars<OrganizePagesScreen> {
   late List<_PageEntry> _entries;
   final Set<int> _selectedIndices = {};
   bool _isGridView = true;
@@ -53,6 +56,35 @@ class _OrganizePagesScreenState extends ConsumerState<OrganizePagesScreen> {
     );
   }
 
+  /// Whether the page list differs from the document as opened: a page was
+  /// moved, removed or turned. Four quarter turns bring a page back to 0°, so
+  /// that page counts as unchanged.
+  bool get _hasEdits {
+    if (_entries.length != widget.document.pages.length) return true;
+    for (var i = 0; i < _entries.length; i++) {
+      final entry = _entries[i];
+      if (entry.originalPage != i + 1 || entry.rotation != 0) return true;
+    }
+    return false;
+  }
+
+  /// Back was pressed and this screen held it: a selection is cleared first;
+  /// unsaved edits are dropped only if the user agrees.
+  Future<void> _onBackBlocked() async {
+    if (_saving) return;
+    if (_selectedIndices.isNotEmpty) {
+      _deselectAll();
+      return;
+    }
+    if (!_hasEdits) return;
+    final l10n = AppLocalizations.of(context);
+    final discard = await showDiscardChangesDialog(
+      context,
+      body: l10n.bodyDiscardPageEdits,
+    );
+    if (discard && mounted) Navigator.of(context).pop();
+  }
+
   void _rotateSingle(_PageEntry entry) {
     setState(() => entry.rotation = (entry.rotation + 90) % 360);
   }
@@ -64,19 +96,20 @@ class _OrganizePagesScreenState extends ConsumerState<OrganizePagesScreen> {
       _entries.removeAt(index);
       _selectedIndices.remove(index);
     });
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.bodyPageDeleted(removed.originalPage)),
-          action: SnackBarAction(
-            label: l10n.actionUndo,
-            onPressed: () => setState(
+    showScreenSnackBar(
+      SnackBar(
+        content: Text(l10n.bodyPageDeleted(removed.originalPage)),
+        action: SnackBarAction(
+          label: l10n.actionUndo,
+          onPressed: () {
+            if (!mounted) return;
+            setState(
               () => _entries.insert(index.clamp(0, _entries.length), removed),
-            ),
-          ),
+            );
+          },
         ),
-      );
+      ),
+    );
   }
 
   void _onReorderItem(int oldIndex, int newIndex) {
@@ -192,7 +225,7 @@ class _OrganizePagesScreenState extends ConsumerState<OrganizePagesScreen> {
       );
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
+        showScreenSnackBar(
           SnackBar(
             content: Text(
               userErrorMessage(l10n, e, fallback: l10n.errorOpFailed),
@@ -215,75 +248,84 @@ class _OrganizePagesScreenState extends ConsumerState<OrganizePagesScreen> {
     final theme = Theme.of(context);
     final hasSelection = _selectedIndices.isNotEmpty;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          hasSelection
-              ? l10n.descOrganizeSelectedCount(_selectedIndices.length)
-              : l10n.titleOrganize,
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(_isGridView ? Icons.view_list : Icons.grid_view),
-            tooltip: _isGridView
-                ? l10n.labelViewModeContinuous
-                : l10n.titleThumbnails,
-            onPressed: () => setState(() => _isGridView = !_isGridView),
+    return PopScope(
+      // Held while saving, while pages are selected, and while there are
+      // edits that Save has not written yet.
+      canPop: !_saving && !hasSelection && !_hasEdits,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _onBackBlocked();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            hasSelection
+                ? l10n.descOrganizeSelectedCount(_selectedIndices.length)
+                : l10n.titleOrganize,
           ),
-          if (_saving)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-            )
-          else
-            TextButton.icon(
-              onPressed: _entries.isEmpty ? null : _save,
-              icon: const Icon(Icons.save_alt),
-              label: Text(l10n.actionSave),
+          actions: [
+            IconButton(
+              icon: Icon(_isGridView ? Icons.view_list : Icons.grid_view),
+              tooltip: _isGridView
+                  ? l10n.labelViewModeContinuous
+                  : l10n.titleThumbnails,
+              onPressed: () => setState(() => _isGridView = !_isGridView),
             ),
-        ],
-      ),
-      bottomNavigationBar: hasSelection
-          ? _buildSelectionBottomBar(l10n, theme)
-          : null,
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.helpOrganize,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.hintColor,
+            if (_saving)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+              )
+            else
+              TextButton.icon(
+                onPressed: _entries.isEmpty ? null : _save,
+                icon: const Icon(Icons.save_alt),
+                label: Text(l10n.actionSave),
+              ),
+          ],
+        ),
+        bottomNavigationBar: hasSelection
+            ? _buildSelectionBottomBar(l10n, theme)
+            : null,
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.helpOrganize,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.hintColor,
+                      ),
                     ),
                   ),
-                ),
-                if (!hasSelection)
-                  TextButton.icon(
-                    onPressed: _entries.isEmpty ? null : _selectAll,
-                    icon: const Icon(Icons.select_all, size: 18),
-                    label: Text(l10n.actionSelectAll),
-                  ),
-              ],
+                  if (!hasSelection)
+                    TextButton.icon(
+                      onPressed: _entries.isEmpty ? null : _selectAll,
+                      icon: const Icon(Icons.select_all, size: 18),
+                      label: Text(l10n.actionSelectAll),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: _entries.isEmpty
-                ? Center(child: Text(l10n.errorNoPagesLeft))
-                : _isGridView
-                ? _buildGridView(l10n, theme)
-                : _buildListView(l10n, theme),
-          ),
-        ],
+            const Divider(height: 1),
+            Expanded(
+              child: _entries.isEmpty
+                  ? Center(child: Text(l10n.errorNoPagesLeft))
+                  : _isGridView
+                  ? _buildGridView(l10n, theme)
+                  : _buildListView(l10n, theme),
+            ),
+          ],
+        ),
       ),
     );
   }

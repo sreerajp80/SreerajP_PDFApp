@@ -2172,5 +2172,15 @@
   "labelSearchChipExact": "Exact",
   "@labelSearchChipExact": {"description": "Find option chip: exact spelling only"},
   "labelSearchChipNoAccents": "Ignore accents",
-  "@labelSearchChipNoAccents": {"description": "Find option chip: ignore accent marks"}
+  "@labelSearchChipNoAccents": {"description": "Find option chip: ignore accent marks"},
+  "titleDiscardChanges": "Discard changes?",
+  "@titleDiscardChanges": {"description": "Title of the dialog asking whether to throw away unsaved work when leaving a screen"},
+  "bodyDiscardPageEdits": "Your page changes are not saved yet. If you leave now, they will be lost.",
+  "@bodyDiscardPageEdits": {"description": "Body of the discard dialog on the Organize pages screen"},
+  "bodyDiscardSignature": "Your signature is not saved yet. If you leave now, it will be lost.",
+  "@bodyDiscardSignature": {"description": "Body of the discard dialog on the signature drawing pad"},
+  "actionDiscard": "Discard",
+  "@actionDiscard": {"description": "Button: throw away unsaved changes and leave the screen"},
+  "actionKeepEditing": "Keep editing",
+  "@actionKeepEditing": {"description": "Button: stay on the screen and keep the unsaved changes"}
 }

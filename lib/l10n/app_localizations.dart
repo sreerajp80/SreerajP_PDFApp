@@ -6123,6 +6123,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ignore accents'**
   String get labelSearchChipNoAccents;
+
+  /// Title of the dialog asking whether to throw away unsaved work when leaving a screen
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get titleDiscardChanges;
+
+  /// Body of the discard dialog on the Organize pages screen
+  ///
+  /// In en, this message translates to:
+  /// **'Your page changes are not saved yet. If you leave now, they will be lost.'**
+  String get bodyDiscardPageEdits;
+
+  /// Body of the discard dialog on the signature drawing pad
+  ///
+  /// In en, this message translates to:
+  /// **'Your signature is not saved yet. If you leave now, it will be lost.'**
+  String get bodyDiscardSignature;
+
+  /// Button: throw away unsaved changes and leave the screen
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get actionDiscard;
+
+  /// Button: stay on the screen and keep the unsaved changes
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get actionKeepEditing;
 }
 
 class _AppLocalizationsDelegate

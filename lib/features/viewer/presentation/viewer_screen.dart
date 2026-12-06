@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart' hide PdfDocumentRef;
 import 'package:pdfapp/app/config/providers.dart';
 import 'package:pdfapp/core/format/display_format.dart';
+import 'package:pdfapp/core/widgets/screen_snack_bars.dart';
 import 'package:pdfapp/app/routing/app_router.dart';
 import 'package:pdfapp/features/annotation/presentation/annotation_controller.dart';
 import 'package:pdfapp/features/annotation/presentation/annotation_painter.dart';
@@ -45,6 +46,7 @@ import 'package:pdfapp/features/viewer/data/pdf_repository.dart';
 import 'package:pdfapp/features/viewer/domain/pdf_document_ref.dart';
 import 'package:pdfapp/features/viewer/domain/view_mode.dart';
 import 'package:pdfapp/features/viewer/presentation/providers.dart';
+import 'package:pdfapp/features/viewer/presentation/viewer_back.dart';
 import 'package:pdfapp/features/viewer/presentation/widgets/outline_drawer.dart';
 import 'package:pdfapp/features/viewer/presentation/widgets/page_jump_sheet.dart';
 import 'package:pdfapp/features/viewer/presentation/widgets/page_layouts.dart';
@@ -95,7 +97,8 @@ class ViewerScreen extends ConsumerStatefulWidget {
   ConsumerState<ViewerScreen> createState() => _ViewerScreenState();
 }
 
-class _ViewerScreenState extends ConsumerState<ViewerScreen> {
+class _ViewerScreenState extends ConsumerState<ViewerScreen>
+    with ScreenSnackBars<ViewerScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _controller = PdfViewerController();
   final _viewerKey = GlobalKey();
@@ -454,6 +457,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
         path: widget.docRef.cachePath,
         displayName: widget.docRef.displayName,
         document: document,
+        showMessage: showScreenSnackBar,
       ),
     );
   }
@@ -612,6 +616,23 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
       annotate.markNoticeShown();
     }
     setState(() {});
+  }
+
+  /// Back was held by this screen: close the open mode first (search, then
+  /// annotate), so Back steps out one level at a time instead of leaving the
+  /// PDF while the user is in the middle of something.
+  ViewerBackStep get _backStep =>
+      viewerBackStep(searching: _searching, annotating: _annotateMode);
+
+  void _onBackBlocked() {
+    switch (_backStep) {
+      case ViewerBackStep.closeSearch:
+        unawaited(_closeSearch());
+      case ViewerBackStep.leaveAnnotateMode:
+        _toggleAnnotateMode();
+      case ViewerBackStep.leave:
+        break;
+    }
   }
 
   void _toggleAnnotateMode() {
@@ -1056,6 +1077,26 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
 
   void _previousMatch() => _search?.previous();
 
+  /// A tap on the match ruler makes the first match on [page] the current one,
+  /// so the counter and up / down follow the jump. _onSearchChanged then moves
+  /// the view to it, keeping the reader's zoom.
+  void _selectRulerPage(int page) {
+    final search = _search;
+    if (search == null) return;
+    final before = search.state.current;
+    if (!search.selectFirstMatchOnPage(page)) {
+      // The ruler only offers pages with matches; never leave the tap dead.
+      unawaited(_controller.goToPage(pageNumber: page));
+      return;
+    }
+    // Same match as before: no change was announced, so nothing moved the
+    // view. The reader may have scrolled away from it, so bring it back.
+    final current = search.state.current;
+    if (current != null && identical(current, before) && _controller.isReady) {
+      _goToHit(current);
+    }
+  }
+
   void _showLargeWarning() {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
@@ -1090,64 +1131,69 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
       _followSpokenPage(next.status);
     });
 
-    return Scaffold(
-      key: _scaffoldKey,
-      resizeToAvoidBottomInset: false,
-      // While searching, the search bar sits at the top of the body instead
-      // (see _buildSearchHeader), so it can be as tall as it needs.
-      appBar: _searching
-          ? null
-          : AppBar(
-              title: Text(
-                widget.docRef.displayName,
-                overflow: TextOverflow.ellipsis,
+    return PopScope(
+      canPop: _backStep == ViewerBackStep.leave,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBackBlocked();
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
+        resizeToAvoidBottomInset: false,
+        // While searching, the search bar sits at the top of the body instead
+        // (see _buildSearchHeader), so it can be as tall as it needs.
+        appBar: _searching
+            ? null
+            : AppBar(
+                title: Text(
+                  widget.docRef.displayName,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                actions: _error != null
+                    ? null
+                    : _buildActions(context, l10n, hasSignatures),
               ),
-              actions: _error != null
-                  ? null
-                  : _buildActions(context, l10n, hasSignatures),
-            ),
-      endDrawer: _document == null
-          ? null
-          : OutlineDrawer(
-              document: _document!,
-              controller: _controller,
-              onNavigate: () => Navigator.of(context).pop(),
-            ),
-      bottomNavigationBar: _error != null ? null : _buildBottomBar(l10n),
-      body: Column(
-        children: [
-          if (_searching && _search != null) _buildSearchHeader(theme),
-          if (_showNotice)
-            TextQualityNotice(
-              quality: _textQuality!,
-              onDismiss: () => setState(() => _noticeDismissed = true),
-            ),
-          if (_showAnnotationNotice)
-            AnnotationOverlayNotice(
-              onDismiss: () =>
-                  setState(() => _annotationNoticeDismissed = true),
-            ),
-          if (_annotateMode && _annotate != null)
-            AnnotationToolbar(
-              controller: _annotate!,
-              textMarkupEnabled: _textUsable,
-              onExport: () => unawaited(_exportAnnotations()),
-              onClearAll: () => unawaited(_confirmClearAll()),
-              onTextMarkupBlocked: _explainNoTextMarkup,
-            ),
-          Expanded(child: _buildBody(theme)),
-          if (_searching && _search != null)
-            ListenableBuilder(
-              listenable: _search!,
-              builder: (context, _) => SearchMatchRuler(
-                state: _search!.state,
-                pageCount: _pageCount,
-                currentPage: _currentPage,
-                onPageSelected: (page) =>
-                    unawaited(_controller.goToPage(pageNumber: page)),
+        endDrawer: _document == null
+            ? null
+            : OutlineDrawer(
+                document: _document!,
+                controller: _controller,
+                onNavigate: () => Navigator.of(context).pop(),
               ),
-            ),
-        ],
+        bottomNavigationBar: _error != null ? null : _buildBottomBar(l10n),
+        body: Column(
+          children: [
+            if (_searching && _search != null) _buildSearchHeader(theme),
+            if (_showNotice)
+              TextQualityNotice(
+                quality: _textQuality!,
+                onDismiss: () => setState(() => _noticeDismissed = true),
+              ),
+            if (_showAnnotationNotice)
+              AnnotationOverlayNotice(
+                onDismiss: () =>
+                    setState(() => _annotationNoticeDismissed = true),
+              ),
+            if (_annotateMode && _annotate != null)
+              AnnotationToolbar(
+                controller: _annotate!,
+                textMarkupEnabled: _textUsable,
+                onExport: () => unawaited(_exportAnnotations()),
+                onClearAll: () => unawaited(_confirmClearAll()),
+                onTextMarkupBlocked: _explainNoTextMarkup,
+              ),
+            Expanded(child: _buildBody(theme)),
+            if (_searching && _search != null)
+              ListenableBuilder(
+                listenable: _search!,
+                builder: (context, _) => SearchMatchRuler(
+                  state: _search!.state,
+                  pageCount: _pageCount,
+                  currentPage: _currentPage,
+                  onPageSelected: _selectRulerPage,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -1863,6 +1909,10 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
   /// Says why this page cannot be read, instead of reading it with the wrong
   /// language's voice. Malayalam problems offer the Read aloud settings, where
   /// the switch and the voice installer are.
+  ///
+  /// The message belongs to this screen: it hides by itself after a while and
+  /// is removed when the reader closes, so it never shows on Home with a
+  /// Settings button that cannot work there.
   void _explainVoiceProblem(TtsVoiceProblem problem) {
     final l10n = AppLocalizations.of(context);
     final message = switch (problem) {
@@ -1876,13 +1926,21 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
     final offerSettings =
         problem == TtsVoiceProblem.malayalamOff ||
         problem == TtsVoiceProblem.malayalamNotInstalled;
-    ScaffoldMessenger.of(context).showSnackBar(
+    showScreenSnackBar(
       SnackBar(
         content: Text(message),
+        // A snackbar with an action stays until tapped unless told otherwise.
+        // This is only a hint; tapping Listen again shows it again. With
+        // TalkBack on, Flutter still keeps it until it is tapped.
+        persist: false,
+        duration: const Duration(seconds: 8),
         action: offerSettings
             ? SnackBarAction(
                 label: l10n.actionTtsOpenSettings,
-                onPressed: () => context.pushNamed(AppRoute.ttsSettings.name),
+                onPressed: () {
+                  if (!mounted) return;
+                  context.pushNamed(AppRoute.ttsSettings.name);
+                },
               )
             : null,
       ),

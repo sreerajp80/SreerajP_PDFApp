@@ -3474,4 +3474,21 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get labelSearchChipNoAccents => 'स्वरचिह्नोपेक्षा';
+
+  @override
+  String get titleDiscardChanges => 'परिवर्तनानि त्यज्यन्तां किम्?';
+
+  @override
+  String get bodyDiscardPageEdits =>
+      'पृष्ठेषु कृतानि परिवर्तनानि अद्यापि न रक्षितानि। इदानीं निर्गम्यते चेत् तानि नश्यन्ति।';
+
+  @override
+  String get bodyDiscardSignature =>
+      'हस्ताक्षरम् अद्यापि न रक्षितम्। इदानीं निर्गम्यते चेत् तत् नश्यति।';
+
+  @override
+  String get actionDiscard => 'त्यज्यताम्';
+
+  @override
+  String get actionKeepEditing => 'सम्पादनं क्रियताम्';
 }

@@ -3479,4 +3479,21 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get labelSearchChipNoAccents => 'സ്വരചിഹ്നം വേണ്ട';
+
+  @override
+  String get titleDiscardChanges => 'മാറ്റങ്ങൾ ഉപേക്ഷിക്കണോ?';
+
+  @override
+  String get bodyDiscardPageEdits =>
+      'താളുകളിൽ വരുത്തിയ മാറ്റങ്ങൾ ഇതുവരെ സൂക്ഷിച്ചിട്ടില്ല. ഇപ്പോൾ പുറത്തുപോയാൽ അവ നഷ്ടപ്പെടും.';
+
+  @override
+  String get bodyDiscardSignature =>
+      'ഒപ്പ് ഇതുവരെ സൂക്ഷിച്ചിട്ടില്ല. ഇപ്പോൾ പുറത്തുപോയാൽ അത് നഷ്ടപ്പെടും.';
+
+  @override
+  String get actionDiscard => 'ഉപേക്ഷിക്കുക';
+
+  @override
+  String get actionKeepEditing => 'തുടർന്ന് തിരുത്തുക';
 }

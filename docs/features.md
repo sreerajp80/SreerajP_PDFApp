@@ -61,6 +61,7 @@ a feature, so you know what already exists.
 - **Invert Colors Toggle**: Option to invert page colors for comfortable night reading, separate from reading themes.
 - **Document Outline / Table of Contents (TOC)**: Drawer navigation parsing document bookmark hierarchies for direct section jumping.
 - **Direct Page Navigation**: Page jump bottom sheet featuring exact page number input and interactive page slider.
+- **Back button and back gesture**: Back first closes what is open on top, then leaves. In the reader: the keyboard, then the search bar, then annotate mode, and only then the PDF. The Contents panel closes first on its own. Screens with unsaved work never lose it to one back press: the Organize pages screen clears a page selection first and asks "Discard changes?" when pages were moved, turned or removed; the signature pad asks when something is drawn. "Keep editing" is the default answer. The signature pad's drawing area stays clear of the side strips that Android uses for the back gesture, so a pen stroke near the edge is never taken as "back".
 - **Password-Protected PDF Support**: On-demand password dialog for opening encrypted documents with full password validation and retry handling.
 - **Document Content Fingerprinting**: Unique SHA-256 content fingerprinting (`size:sha256`) ensuring document identity, annotations, bookmarks, and reading positions persist across file renaming or path relocation.
 - **Reading Position Persistence**: Automatically saves and restores last-read page number and viewing mode per document in a local SQLite database (`reading_positions` table).
@@ -135,7 +136,7 @@ a feature, so you know what already exists.
 
 ### 2.5 Data Extraction & Document Utilities
 
-- **Text Extraction**: Extract plain text from page ranges or full document; copy to clipboard, share via Android share sheet, or save as a `.txt` file.
+- **Text Extraction**: Extract plain text from page ranges or full document; copy to clipboard, share via Android share sheet, or save as a `.txt` file. The text comes from the same source as search, copy and read aloud (pdfium, with word spacing repaired), so Malayalam and Sanskrit read correctly; a hyphen that breaks a word at a line end is kept as '-', and stray control characters are dropped. Batch "Extract text" uses the same reader.
 - **Image Extraction**: Extract all embedded PNG and JPEG images from selected page ranges into a target folder.
 - **Interactive Form Fields Reader**: Parse and display interactive PDF form fields (text inputs, checkboxes, radio buttons, dropdown choice lists); copy field details to clipboard or share as a `.json` file.
 - **Render Pages to Images**: Export page ranges as high-resolution PNG/JPEG images with a customizable DPI slider (100–300 DPI).

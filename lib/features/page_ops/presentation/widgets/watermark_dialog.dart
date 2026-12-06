@@ -106,16 +106,13 @@ class _WatermarkDialogState extends ConsumerState<WatermarkDialog> {
       );
       if (mounted) {
         setState(() => _working = false);
+        // No "Try again" button: a snackbar sits under this dialog's
+        // barrier, so its button cannot be tapped while the dialog is open.
+        // The dialog's own Apply button tries again.
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               userErrorMessage(l10n, e, fallback: l10n.errorOpFailed),
-            ),
-            action: SnackBarAction(
-              label: l10n.actionTryAgain,
-              onPressed: () {
-                if (mounted && !_working) _apply();
-              },
             ),
           ),
         );

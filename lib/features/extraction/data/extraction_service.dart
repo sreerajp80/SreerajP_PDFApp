@@ -5,16 +5,24 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfapp/core/platform/pdfbox_channel.dart';
+import 'package:pdfapp/features/reading/data/pdf_text_extractor.dart';
 import 'package:pdfapp/features/reading/presentation/providers.dart';
 
 /// Dart wrapper service for PDF extraction and page-to-image conversion.
 ///
 /// It interacts with the native [PdfBoxChannel] to execute background operations
-/// and exposes file paths under the app's temporary cache directory.
+/// and exposes file paths under the app's temporary cache directory. Text is
+/// read with pdfium through [PdfFileTextReader] instead, so extracted text is
+/// the same text that search and read-aloud use (PdfBox garbles many Malayalam
+/// fonts).
 class ExtractionService {
-  ExtractionService(this._pdfBoxChannel);
+  ExtractionService(
+    this._pdfBoxChannel, {
+    this._textReader = const PdfiumFileTextReader(),
+  });
 
   final PdfBoxChannel _pdfBoxChannel;
+  final PdfFileTextReader _textReader;
 
   /// Returns the extraction directory in the temporary cache folder.
   Future<Directory> getExtractionDirectory() async {
@@ -45,7 +53,7 @@ class ExtractionService {
     int? startPage,
     int? endPage,
   }) async {
-    return _pdfBoxChannel.extractText(
+    return _textReader.readText(
       path,
       password: password,
       startPage: startPage,

@@ -78,6 +78,21 @@ class PdfSearchController extends ChangeNotifier {
   /// Moves to the previous match, wrapping around at the start.
   void previous() => _moveBy(-1);
 
+  /// Makes the first match on [page] (1-based) the current one, so the
+  /// counter and up / down carry on from there.
+  ///
+  /// Returns false when [page] has no match; nothing changes then. When that
+  /// match is already the current one, nothing changes and listeners are not
+  /// told, so the caller must bring it into view itself if it needs to.
+  bool selectFirstMatchOnPage(int page) {
+    final index = _state.hits.indexWhere((hit) => hit.pageNumber == page);
+    if (index < 0) return false;
+    if (index != _state.currentIndex) {
+      _set(_state.copyWith(currentIndex: index));
+    }
+    return true;
+  }
+
   void _moveBy(int step) {
     final count = _state.hits.length;
     if (count == 0) return;

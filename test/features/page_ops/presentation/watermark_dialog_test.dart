@@ -18,6 +18,24 @@ class _FakePageOpsService extends PageOpsService {
 
   @override
   Future<void> clearOutputCache() async {}
+
+  /// Always fails, so the error path can be checked.
+  @override
+  Future<String> applyWatermark(
+    String path, {
+    required String displayName,
+    String? password,
+    String? text,
+    String? imagePath,
+    double opacity = 0.3,
+    double rotation = 45.0,
+    double fontSize = 36.0,
+    String? colorHex,
+    bool isTiled = false,
+    double tileSpacingX = 150.0,
+    double tileSpacingY = 150.0,
+    String? pageRange,
+  }) async => throw Exception('fake failure');
 }
 
 void main() {
@@ -93,4 +111,25 @@ void main() {
       expect(field.controller!.text, l10n.labelWatermarkDraft);
     });
   }
+
+  testWidgets('a failed apply shows the error with no button', (tester) async {
+    await tester.pumpWidget(createSubject(const Locale('en')));
+    await tester.tap(find.text('Open Dialog'));
+    await tester.pumpAndSettle();
+
+    // The dialog's only filled button is Apply.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The error shows, the dialog stays open to try again, and the message
+    // has no button (it could not be tapped under the dialog's barrier).
+    expect(find.text('Operation failed'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(SnackBarAction), findsNothing);
+  });
 }

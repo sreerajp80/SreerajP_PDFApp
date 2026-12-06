@@ -209,18 +209,13 @@ class SignatureDetailSheet extends ConsumerWidget {
         );
       }
     } on AppException catch (e) {
+      // No "Try again" button: a snackbar sits under this sheet's barrier, so
+      // its button cannot be tapped while the sheet is open. The sheet's own
+      // Export button tries again.
       messenger.showSnackBar(
         SnackBar(
           content: Text(
             userErrorMessage(l10n, e, fallback: l10n.errorCertificateExport),
-          ),
-          action: SnackBarAction(
-            label: l10n.actionTryAgain,
-            onPressed: () {
-              if (context.mounted) {
-                _exportCertificate(context, ref, certificate);
-              }
-            },
           ),
         ),
       );

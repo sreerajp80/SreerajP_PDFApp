@@ -5,6 +5,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfapp/core/platform/open_document_channel.dart';
 import 'package:pdfapp/core/platform/pdfbox_channel.dart';
 import 'package:pdfapp/features/page_ops/data/page_ops_service.dart';
+import 'package:pdfapp/features/reading/data/pdf_text_extractor.dart';
+
+/// Answers with fixed text, so batch extraction needs no native pdfium.
+class _FakeTextReader implements PdfFileTextReader {
+  final paths = <String>[];
+
+  @override
+  Future<String> readText(
+    String path, {
+    String? password,
+    int? startPage,
+    int? endPage,
+  }) async {
+    paths.add(path);
+    return 'page text';
+  }
+}
 
 class _FakePdfBoxChannel extends PdfBoxChannel {
   @override
@@ -100,11 +117,14 @@ void main() {
 
   group('PageOpsService Enhancements', () {
     late PageOpsService service;
+    late _FakeTextReader textReader;
 
     setUp(() {
+      textReader = _FakeTextReader();
       service = PageOpsService(
         _FakePdfBoxChannel(),
         _FakeOpenDocumentChannel(),
+        textReader: textReader,
       );
     });
 
@@ -195,6 +215,11 @@ void main() {
       expect(result.successCount, equals(1));
       expect(result.items.first.outputPath, contains('doc1_text_'));
       expect(result.items.first.outputPath, endsWith('.txt'));
+      expect(textReader.paths, ['doc1.pdf']);
+      expect(
+        await File(result.items.first.outputPath!).readAsString(),
+        'page text',
+      );
     });
   });
 }

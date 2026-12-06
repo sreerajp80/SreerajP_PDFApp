@@ -3456,4 +3456,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelSearchChipNoAccents => 'Ignore accents';
+
+  @override
+  String get titleDiscardChanges => 'Discard changes?';
+
+  @override
+  String get bodyDiscardPageEdits =>
+      'Your page changes are not saved yet. If you leave now, they will be lost.';
+
+  @override
+  String get bodyDiscardSignature =>
+      'Your signature is not saved yet. If you leave now, it will be lost.';
+
+  @override
+  String get actionDiscard => 'Discard';
+
+  @override
+  String get actionKeepEditing => 'Keep editing';
 }

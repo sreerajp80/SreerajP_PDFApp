@@ -159,4 +159,118 @@ void main() {
       expect(save().onPressed, isNull);
     });
   }
+
+  group('Signature pad back', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    /// A screen with an "open" button that pushes the pad, so leaving the pad
+    /// shows "open" again.
+    Widget host({EdgeInsets gestureInsets = EdgeInsets.zero}) => _app(
+      const Locale('en'),
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(systemGestureInsets: gestureInsets),
+                  child: const SignaturePadScreen(),
+                ),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+
+    Future<void> openPad(
+      WidgetTester tester, {
+      EdgeInsets gestureInsets = EdgeInsets.zero,
+    }) async {
+      await phoneSize(tester);
+      await tester.pumpWidget(host(gestureInsets: gestureInsets));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SignaturePadScreen), findsOneWidget);
+    }
+
+    Future<void> draw(WidgetTester tester) async {
+      final centre = tester.getCenter(find.bySemanticsLabel(l10n.descSignHere));
+      await tester.dragFrom(centre, const Offset(80, 10));
+      await tester.pump();
+    }
+
+    Future<void> pressBack(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('with nothing drawn, back leaves at once', (tester) async {
+      await openPad(tester);
+
+      await pressBack(tester);
+
+      expect(find.text(l10n.titleDiscardChanges), findsNothing);
+      expect(find.byType(SignaturePadScreen), findsNothing);
+    });
+
+    testWidgets('after drawing, back asks; Keep editing keeps the strokes', (
+      tester,
+    ) async {
+      await openPad(tester);
+      await draw(tester);
+
+      await pressBack(tester);
+
+      expect(find.text(l10n.titleDiscardChanges), findsOneWidget);
+      expect(find.text(l10n.bodyDiscardSignature), findsOneWidget);
+      await tester.tap(find.text(l10n.actionKeepEditing));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SignaturePadScreen), findsOneWidget);
+      // Undo is still on, so the stroke is still there.
+      final undo = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.undo),
+      );
+      expect(undo.onPressed, isNotNull);
+    });
+
+    testWidgets('after drawing, Discard leaves', (tester) async {
+      await openPad(tester);
+      await draw(tester);
+
+      await pressBack(tester);
+      await tester.tap(find.text(l10n.actionDiscard));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SignaturePadScreen), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('the pad keeps clear of the side back-gesture strips', (
+      tester,
+    ) async {
+      double padLeft() =>
+          tester.getTopLeft(find.bySemanticsLabel(l10n.descSignHere)).dx;
+
+      // 3-button navigation: no gesture strips, the normal 12 dp edge.
+      await openPad(tester);
+      final normal = padLeft();
+      expect(normal, lessThan(30));
+
+      // Gesture navigation: a 30 dp strip on each side.
+      await tester.pumpWidget(const SizedBox());
+      await openPad(
+        tester,
+        gestureInsets: const EdgeInsets.symmetric(horizontal: 30),
+      );
+      expect(padLeft(), greaterThanOrEqualTo(30));
+      final right = tester
+          .getTopRight(find.bySemanticsLabel(l10n.descSignHere))
+          .dx;
+      expect(right, lessThanOrEqualTo(360 - 30));
+    });
+  });
 }

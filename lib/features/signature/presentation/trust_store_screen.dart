@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfapp/core/errors/app_exception.dart';
 import 'package:pdfapp/core/errors/user_error_message.dart';
+import 'package:pdfapp/core/widgets/screen_snack_bars.dart';
 import 'package:pdfapp/features/signature/domain/trusted_certificate.dart';
 import 'package:pdfapp/features/signature/presentation/providers.dart';
 import 'package:pdfapp/features/signature/presentation/widgets/trust_certificate_dialog.dart';
@@ -13,11 +14,17 @@ import 'package:pdfapp/l10n/app_localizations.dart';
 /// This screen is the honest counterpart to the green tick: whatever makes a
 /// signature trusted must be visible here, and removable. Trust the user cannot
 /// inspect or withdraw is not trust — it is just a setting they cannot see.
-class TrustStoreScreen extends ConsumerWidget {
+class TrustStoreScreen extends ConsumerStatefulWidget {
   const TrustStoreScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrustStoreScreen> createState() => _TrustStoreScreenState();
+}
+
+class _TrustStoreScreenState extends ConsumerState<TrustStoreScreen>
+    with ScreenSnackBars<TrustStoreScreen> {
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final certificates = ref.watch(trustedCertificatesProvider);
 
@@ -162,7 +169,8 @@ class TrustStoreScreen extends ConsumerWidget {
         );
       }
     } on AppException catch (e) {
-      messenger.showSnackBar(
+      if (!mounted) return;
+      showScreenSnackBar(
         SnackBar(
           content: Text(
             userErrorMessage(l10n, e, fallback: l10n.errorCertificateExport),
@@ -170,7 +178,7 @@ class TrustStoreScreen extends ConsumerWidget {
           action: SnackBarAction(
             label: l10n.actionTryAgain,
             onPressed: () {
-              if (context.mounted) _exportOne(context, ref, cert);
+              if (mounted) _exportOne(this.context, ref, cert);
             },
           ),
         ),
@@ -197,7 +205,8 @@ class TrustStoreScreen extends ConsumerWidget {
         );
       }
     } on AppException catch (e) {
-      messenger.showSnackBar(
+      if (!mounted) return;
+      showScreenSnackBar(
         SnackBar(
           content: Text(
             userErrorMessage(l10n, e, fallback: l10n.errorCertificateExport),
@@ -205,7 +214,7 @@ class TrustStoreScreen extends ConsumerWidget {
           action: SnackBarAction(
             label: l10n.actionTryAgain,
             onPressed: () {
-              if (context.mounted) _exportAll(context, ref);
+              if (mounted) _exportAll(this.context, ref);
             },
           ),
         ),

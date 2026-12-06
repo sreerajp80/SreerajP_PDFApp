@@ -9,6 +9,7 @@ import 'package:pdfapp/core/errors/user_error_message.dart';
 import 'package:pdfapp/core/format/display_format.dart';
 import 'package:pdfapp/core/logging/app_logger.dart';
 import 'package:pdfapp/core/storage/cache_service.dart';
+import 'package:pdfapp/core/widgets/screen_snack_bars.dart';
 import 'package:pdfapp/features/settings/presentation/providers.dart';
 import 'package:pdfapp/features/viewer/presentation/providers.dart';
 import 'package:pdfapp/l10n/app_localizations.dart';
@@ -22,7 +23,8 @@ class StorageSettingsScreen extends ConsumerStatefulWidget {
       _StorageSettingsScreenState();
 }
 
-class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen> {
+class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen>
+    with ScreenSnackBars<StorageSettingsScreen> {
   int _cacheSizeBytes = 0;
   bool _loadingCache = true;
 
@@ -127,7 +129,7 @@ class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen> {
       AppLogger.error('Delete all data failed', error: e, stackTrace: st);
       if (!mounted) return;
       setState(() => _deleting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
+      showScreenSnackBar(
         SnackBar(
           content: Text(
             userErrorMessage(l10n, e, fallback: l10n.errorDeleteAllData),

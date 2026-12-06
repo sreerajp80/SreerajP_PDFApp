@@ -1022,5 +1022,10 @@
   "labelSearchChipSoundAlike": "ഉച്ചാരണ സാമ്യം",
   "labelSearchChipJoinedWords": "ചേർന്ന വാക്കുകൾ",
   "labelSearchChipExact": "കൃത്യം",
-  "labelSearchChipNoAccents": "സ്വരചിഹ്നം വേണ്ട"
+  "labelSearchChipNoAccents": "സ്വരചിഹ്നം വേണ്ട",
+  "titleDiscardChanges": "മാറ്റങ്ങൾ ഉപേക്ഷിക്കണോ?",
+  "bodyDiscardPageEdits": "താളുകളിൽ വരുത്തിയ മാറ്റങ്ങൾ ഇതുവരെ സൂക്ഷിച്ചിട്ടില്ല. ഇപ്പോൾ പുറത്തുപോയാൽ അവ നഷ്ടപ്പെടും.",
+  "bodyDiscardSignature": "ഒപ്പ് ഇതുവരെ സൂക്ഷിച്ചിട്ടില്ല. ഇപ്പോൾ പുറത്തുപോയാൽ അത് നഷ്ടപ്പെടും.",
+  "actionDiscard": "ഉപേക്ഷിക്കുക",
+  "actionKeepEditing": "തുടർന്ന് തിരുത്തുക"
 }

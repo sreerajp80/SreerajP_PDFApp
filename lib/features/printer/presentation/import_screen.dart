@@ -4,6 +4,7 @@ import 'package:pdfapp/core/errors/app_exception.dart';
 import 'package:pdfapp/core/errors/user_error_message.dart';
 import 'package:pdfapp/core/format/display_format.dart';
 import 'package:pdfapp/core/platform/open_document_channel.dart';
+import 'package:pdfapp/core/widgets/screen_snack_bars.dart';
 import 'package:pdfapp/features/extraction/data/share_service.dart';
 import 'package:pdfapp/features/printer/presentation/providers.dart';
 import 'package:pdfapp/l10n/app_localizations.dart';
@@ -22,7 +23,8 @@ class ImportScreen extends ConsumerStatefulWidget {
   ConsumerState<ImportScreen> createState() => _ImportScreenState();
 }
 
-class _ImportScreenState extends ConsumerState<ImportScreen> {
+class _ImportScreenState extends ConsumerState<ImportScreen>
+    with ScreenSnackBars<ImportScreen> {
   /// Null while building; set on success.
   String? _outputPath;
   int? _sizeBytes;
@@ -110,7 +112,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       }
     } on AppException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        showScreenSnackBar(
           SnackBar(
             content: Text(
               userErrorMessage(l10n, e, fallback: l10n.errorSaveFailed),
