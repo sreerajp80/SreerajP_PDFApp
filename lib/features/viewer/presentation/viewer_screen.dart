@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 // Hide pdfrx's PdfDocumentRef — this app has its own domain type of that name.
 import 'package:pdfrx/pdfrx.dart' hide PdfDocumentRef;
 import 'package:pdfapp/app/config/providers.dart';
+import 'package:pdfapp/core/errors/app_exception.dart';
 import 'package:pdfapp/core/format/display_format.dart';
 import 'package:pdfapp/core/widgets/screen_snack_bars.dart';
 import 'package:pdfapp/app/routing/app_router.dart';
@@ -19,6 +20,7 @@ import 'package:pdfapp/features/annotation/presentation/widgets/annotation_overl
 import 'package:pdfapp/features/annotation/presentation/widgets/annotation_toolbar.dart';
 import 'package:pdfapp/features/annotation/presentation/widgets/bookmarks_panel.dart';
 import 'package:pdfapp/features/annotation/presentation/widgets/page_annotation_layer.dart';
+import 'package:pdfapp/features/extraction/data/share_service.dart';
 import 'package:pdfapp/features/extraction/presentation/widgets/extraction_dialog.dart';
 import 'package:pdfapp/features/page_ops/presentation/page_ops_sheet.dart';
 import 'package:pdfapp/features/printer/presentation/widgets/print_sheet.dart';
@@ -485,7 +487,26 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
     context.pushNamed(AppRoute.signatures.name, extra: widget.docRef.cachePath);
   }
 
-  /// Print options for the open document (Phase 6).
+  /// Shares this PDF with another app (WhatsApp, mail, Files …) through the
+  /// system share sheet. The file goes as it is stored: the app's own overlay
+  /// notes are not added. It uses the viewer's cache copy, so it still works
+  /// after a short "Open with" access has ended.
+  Future<void> _sharePdf() async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref
+          .read(shareServiceProvider)
+          .sharePdf(
+            displayName: widget.docRef.displayName,
+            cachePath: widget.docRef.cachePath,
+            sheetTitle: l10n.actionShare,
+          );
+    } on AppException {
+      if (!mounted) return;
+      showScreenSnackBar(SnackBar(content: Text(l10n.errorShareFailed)));
+    }
+  }
+
   /// Sends this PDF to a nearby phone over the local WiFi (Device sync).
   void _sendNearby() {
     context.pushNamed(
@@ -499,6 +520,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
     );
   }
 
+  /// Print options for the open document (Phase 6).
   void _showPrint() {
     if (_document == null) return;
     unawaited(
@@ -1401,6 +1423,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
           _ViewerMenu.extract => _showExtractionDialog(),
           _ViewerMenu.pageOps => _showPageOps(),
           _ViewerMenu.print => _showPrint(),
+          _ViewerMenu.share => _sharePdf(),
           _ViewerMenu.sendNearby => _sendNearby(),
           _ViewerMenu.sign => _startSign(),
           _ViewerMenu.signatures => _showSignatures(),
@@ -1529,6 +1552,16 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
                 const Icon(Icons.print_outlined, size: 18),
                 const SizedBox(width: 12),
                 Text(l10n.actionPrint),
+              ],
+            ),
+          ),
+          PopupMenuItem(
+            value: _ViewerMenu.share,
+            child: Row(
+              children: [
+                const Icon(Icons.share_outlined, size: 18),
+                const SizedBox(width: 12),
+                Text(l10n.actionShare),
               ],
             ),
           ),
@@ -2030,6 +2063,7 @@ enum _ViewerMenu {
   extract,
   pageOps,
   print,
+  share,
   sendNearby,
   sign,
   signatures,

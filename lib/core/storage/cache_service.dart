@@ -71,6 +71,9 @@ class CacheService {
     'signed',
     // Device sync: PDFs received from another phone, before they are saved.
     'received',
+    // "Share": the copy of a PDF handed to another app. Each new share
+    // empties it too (ShareService.sharedDirName).
+    'shared',
   ];
 
   /// Files older than this in [workingDirs] are left over from an earlier

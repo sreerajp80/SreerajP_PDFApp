@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfapp/app/routing/app_router.dart';
 import 'package:pdfapp/core/errors/app_exception.dart';
 import 'package:pdfapp/core/errors/user_error_message.dart';
+import 'package:pdfapp/features/extraction/data/share_service.dart';
 import 'package:pdfapp/features/nearby_transfer/domain/send_item.dart';
 import 'package:pdfapp/features/viewer/domain/pdf_document_ref.dart';
 import 'package:pdfapp/features/viewer/domain/recent_file.dart';
@@ -98,8 +99,9 @@ mixin RecentFileOpener<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     );
   }
 
-  /// The long-press actions for one recent file: send it to a nearby phone,
-  /// or remove it from recents (its thumbnail goes with it).
+  /// The long-press actions for one recent file: share it with another app,
+  /// send it to a nearby phone, or remove it from recents (its thumbnail goes
+  /// with it).
   Future<void> showRecentActions(RecentFile file) async {
     final action = await showModalBottomSheet<_RecentAction>(
       context: context,
@@ -108,6 +110,8 @@ mixin RecentFileOpener<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     );
     if (!mounted || action == null) return;
     switch (action) {
+      case _RecentAction.share:
+        await shareRecent(file);
       case _RecentAction.send:
         await context.pushNamed(
           AppRoute.sendFiles.name,
@@ -117,11 +121,34 @@ mixin RecentFileOpener<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         await ref.read(recentFilesProvider.notifier).remove(file.fingerprint);
     }
   }
+
+  /// Shares a recent file with another app, read again from where it is
+  /// stored. If it was moved, deleted, or access has ended, a friendly
+  /// message is shown instead. The busy bar shows while a large file is
+  /// being read.
+  Future<void> shareRecent(RecentFile file) async {
+    if (busy) return;
+    setState(() => busy = true);
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref
+          .read(shareServiceProvider)
+          .sharePdf(
+            displayName: file.displayName,
+            uri: file.uri,
+            sheetTitle: l10n.actionShare,
+          );
+    } on AppException {
+      if (mounted) showError(l10n.errorShareFailed);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
 }
 
 enum _ReopenChoice { find, remove }
 
-enum _RecentAction { send, remove }
+enum _RecentAction { share, send, remove }
 
 /// Shown when a recent file cannot be reopened. Explains why and offers a way
 /// forward, so the recents entry is never a dead button.
@@ -196,6 +223,11 @@ class _RecentActionsSheet extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.share_outlined),
+            title: Text(l10n.actionShare),
+            onTap: () => Navigator.of(context).pop(_RecentAction.share),
           ),
           ListTile(
             leading: const Icon(Icons.send_to_mobile_outlined),

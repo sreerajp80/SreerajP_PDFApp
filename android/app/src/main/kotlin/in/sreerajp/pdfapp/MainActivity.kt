@@ -120,10 +120,11 @@ class MainActivity : FlutterActivity() {
                     "shareFiles" -> {
                         val paths = call.argument<List<String>>("paths")
                         val mimeType = call.argument<String>("mimeType")
+                        val title = call.argument<String>("title")
                         if (paths.isNullOrEmpty()) {
                             result.error("bad_args", "Missing paths.", null)
                         } else {
-                            shareFiles(paths, mimeType, result)
+                            shareFiles(paths, mimeType, title, result)
                         }
                     }
                     "shareText" -> {
@@ -825,7 +826,16 @@ class MainActivity : FlutterActivity() {
         return outFile
     }
 
-    private fun shareFiles(paths: List<String>, mimeType: String?, result: MethodChannel.Result) {
+    /**
+     * Opens the system share sheet for files in the app cache. [title] is the localized
+     * heading sent from Dart; "Share via" is only a fallback for callers that send none.
+     */
+    private fun shareFiles(
+        paths: List<String>,
+        mimeType: String?,
+        title: String?,
+        result: MethodChannel.Result,
+    ) {
         try {
             val uris = arrayListOf<Uri>()
             for (path in paths) {
@@ -855,7 +865,8 @@ class MainActivity : FlutterActivity() {
             }
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
-            val chooser = Intent.createChooser(intent, "Share via").apply {
+            val chooserTitle = title?.takeIf { it.isNotBlank() } ?: "Share via"
+            val chooser = Intent.createChooser(intent, chooserTitle).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             startActivity(chooser)

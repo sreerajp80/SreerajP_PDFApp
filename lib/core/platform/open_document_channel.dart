@@ -332,11 +332,19 @@ class OpenDocumentChannel {
 
   /// Shares one or more files in [paths] via Android's native share sheet.
   /// [mimeType] is the type of content being shared (e.g. "image/png", "text/plain").
-  Future<void> shareFiles(List<String> paths, {String? mimeType}) async {
+  ///
+  /// [title] is the localized heading of the share sheet. When it is null the
+  /// native side falls back to a plain default.
+  Future<void> shareFiles(
+    List<String> paths, {
+    String? mimeType,
+    String? title,
+  }) async {
     try {
       await _method.invokeMethod<void>('shareFiles', {
         'paths': paths,
         'mimeType': mimeType,
+        'title': ?title,
       });
     } on PlatformException catch (e) {
       throw StorageException('Could not share files.', cause: e);

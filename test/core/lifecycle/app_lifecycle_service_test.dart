@@ -100,6 +100,29 @@ void main() {
       expect(oldOther.existsSync(), isTrue);
     });
 
+    test('removes old shared copies but keeps a fresh one', () async {
+      final now = DateTime(2026, 12, 10, 12);
+      final oldShared = makeFile(
+        'shared',
+        'old.pdf',
+        now.subtract(const Duration(days: 2)),
+      );
+      final freshShared = makeFile(
+        'shared',
+        'new.pdf',
+        now.subtract(const Duration(minutes: 5)),
+      );
+
+      await const CacheService().clearStaleWorkingFiles(
+        tempDir: temp,
+        now: now,
+      );
+
+      expect(oldShared.existsSync(), isFalse);
+      // The other app may still be reading a recent share.
+      expect(freshShared.existsSync(), isTrue);
+    });
+
     test('a missing temp folder is not an error', () async {
       final removed = await const CacheService().clearStaleWorkingFiles(
         tempDir: Directory(p.join(temp.path, 'missing')),
