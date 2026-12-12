@@ -1501,7 +1501,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get descSaveLastPositionSubtitle =>
-      'Automatically resume from the last viewed page and zoom level';
+      'Open each file at the page where you left it';
 
   @override
   String get titleDefaultPageLayout => 'Default Page Layout';
@@ -1526,7 +1526,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get descShowPageIndicatorSubtitle =>
-      'Display page indicator pill overlay while reading';
+      'Show the page number in full screen';
 
   @override
   String get titleInvertColors => 'Invert PDF Colors';
@@ -3473,4 +3473,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionKeepEditing => 'Keep editing';
+
+  @override
+  String get actionFullScreen => 'Full screen';
+
+  @override
+  String get actionExitFullScreen => 'Exit full screen';
+
+  @override
+  String get tooltipAutoScrollPlay => 'Start auto-scroll';
+
+  @override
+  String get tooltipAutoScrollPause => 'Pause auto-scroll';
+
+  @override
+  String get tooltipAutoScrollFaster => 'Scroll faster';
+
+  @override
+  String get tooltipAutoScrollSlower => 'Scroll slower';
+
+  @override
+  String labelAutoScrollSpeed(String level) {
+    return 'Speed $level';
+  }
+
+  @override
+  String get errorAutoScrollSingleView =>
+      'Auto-scroll works in the Continuous or Two pages view. Change the view mode to use it.';
 }

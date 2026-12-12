@@ -436,7 +436,7 @@
   "titleReaderSettings": "पाठकः दर्शकश्च",
   "descReaderSettingsSubtitle": "पठनस्थानं, विन्यासः, विस्तारः, प्रदर्शनं च",
   "titleSaveLastPosition": "पठनस्थानं स्मर्यताम्",
-  "descSaveLastPositionSubtitle": "उद्घाटने अन्तिमवारं दृष्टं पृष्ठं विस्तारं च स्वयमेवानुसरति",
+  "descSaveLastPositionSubtitle": "प्रत्येकं सञ्चिका अन्तिमवारं पठिते पृष्ठे उद्घाट्यताम्",
   "titleDefaultPageLayout": "मूलभूतपृष्ठविन्यासः",
   "labelLayoutContinuous": "निरन्तरप्रवाहः",
   "labelLayoutSinglePage": "एकपृष्ठम्",
@@ -444,7 +444,7 @@
   "labelZoomFitWidth": "विस्तारानुकूलम्",
   "labelZoom200": "२००% विस्तारः",
   "titleShowPageIndicator": "पृष्ठसङ्ख्यासूचकम्",
-  "descShowPageIndicatorSubtitle": "पठनसमये पटलोपरि पृष्ठसङ्ख्यागुटिकां दर्शयतु",
+  "descShowPageIndicatorSubtitle": "पूर्णपटे पृष्ठसङ्ख्या दर्श्यताम्",
   "titleInvertColors": "PDF वर्णा विपरीताः क्रियन्ताम्",
   "descInvertColorsSubtitle": "रात्रौ सुखपठनाय लेख्यवर्णा विपरीताः क्रियन्ते",
   "titleTtsSettings": "उच्चैःपठनम् (TTS)",
@@ -1011,5 +1011,13 @@
   "bodyDiscardPageEdits": "पृष्ठेषु कृतानि परिवर्तनानि अद्यापि न रक्षितानि। इदानीं निर्गम्यते चेत् तानि नश्यन्ति।",
   "bodyDiscardSignature": "हस्ताक्षरम् अद्यापि न रक्षितम्। इदानीं निर्गम्यते चेत् तत् नश्यति।",
   "actionDiscard": "त्यज्यताम्",
-  "actionKeepEditing": "सम्पादनं क्रियताम्"
+  "actionKeepEditing": "सम्पादनं क्रियताम्",
+  "actionFullScreen": "पूर्णपटदर्शनम्",
+  "actionExitFullScreen": "पूर्णपटात् निर्गम्यताम्",
+  "tooltipAutoScrollPlay": "स्वयंसरणम् आरभ्यताम्",
+  "tooltipAutoScrollPause": "स्वयंसरणं विरम्यताम्",
+  "tooltipAutoScrollFaster": "वेगः वर्ध्यताम्",
+  "tooltipAutoScrollSlower": "वेगः ह्रस्यताम्",
+  "labelAutoScrollSpeed": "वेगः {level}",
+  "errorAutoScrollSingleView": "स्वयंसरणं 'निरन्तरम्' 'द्विपृष्ठम्' इति दर्शनयोः एव प्रवर्तते। तदर्थं दर्शनरीतिः परिवर्त्यताम्।"
 }

@@ -2719,7 +2719,7 @@ abstract class AppLocalizations {
   /// Subtitle for saving reading position
   ///
   /// In en, this message translates to:
-  /// **'Automatically resume from the last viewed page and zoom level'**
+  /// **'Open each file at the page where you left it'**
   String get descSaveLastPositionSubtitle;
 
   /// Title for default page layout setting
@@ -2767,7 +2767,7 @@ abstract class AppLocalizations {
   /// Subtitle for page indicator toggle
   ///
   /// In en, this message translates to:
-  /// **'Display page indicator pill overlay while reading'**
+  /// **'Show the page number in full screen'**
   String get descShowPageIndicatorSubtitle;
 
   /// Title for PDF color inversion
@@ -6153,6 +6153,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep editing'**
   String get actionKeepEditing;
+
+  /// Reader menu item: hide the bars and show only the pages
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get actionFullScreen;
+
+  /// Button: leave full-screen reading
+  ///
+  /// In en, this message translates to:
+  /// **'Exit full screen'**
+  String get actionExitFullScreen;
+
+  /// Button in full screen: start moving the pages up by themselves
+  ///
+  /// In en, this message translates to:
+  /// **'Start auto-scroll'**
+  String get tooltipAutoScrollPlay;
+
+  /// Button in full screen: stop the automatic page movement
+  ///
+  /// In en, this message translates to:
+  /// **'Pause auto-scroll'**
+  String get tooltipAutoScrollPause;
+
+  /// Button in full screen: make auto-scroll faster
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll faster'**
+  String get tooltipAutoScrollFaster;
+
+  /// Button in full screen: make auto-scroll slower
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll slower'**
+  String get tooltipAutoScrollSlower;
+
+  /// The auto-scroll speed level, 1 to 10. level is an already formatted number.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed {level}'**
+  String labelAutoScrollSpeed(String level);
+
+  /// Why auto-scroll cannot start in the single-page (side to side) view
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-scroll works in the Continuous or Two pages view. Change the view mode to use it.'**
+  String get errorAutoScrollSingleView;
 }
 
 class _AppLocalizationsDelegate

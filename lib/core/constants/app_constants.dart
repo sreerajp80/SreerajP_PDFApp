@@ -28,6 +28,8 @@ class AppConstants {
   static const String eventOpenDocument = 'in.sreerajp.pdfapp/open_events';
   // Guided install for a missing text-to-speech voice (Phase 2).
   static const String channelTts = 'in.sreerajp.pdfapp/tts';
+  // Keeps the screen on while the reader auto-scrolls.
+  static const String channelScreen = 'in.sreerajp.pdfapp/screen';
 
   // shared_preferences keys (non-secret settings).
   static const String prefThemeMode = 'settings.theme_mode';
@@ -51,6 +53,7 @@ class AppConstants {
   static const String prefShowPageIndicator = 'settings.show_page_indicator';
   static const String prefPdfInvertColors = 'settings.pdf_invert_colors';
   static const String prefDoubleTapZoom = 'settings.double_tap_zoom';
+  static const String prefAutoScrollSpeed = 'settings.auto_scroll_speed';
   static const String prefPdfPrinterEnabled = 'settings.printer_enabled';
   static const String prefDefaultPaperSize = 'settings.default_paper_size';
   static const String prefDefaultPrintColorMode =

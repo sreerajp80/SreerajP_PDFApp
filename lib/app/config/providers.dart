@@ -4,6 +4,7 @@ import 'package:pdfapp/app/theme/app_theme.dart';
 import 'package:pdfapp/core/config/app_config.dart';
 import 'package:pdfapp/core/constants/app_constants.dart';
 import 'package:pdfapp/core/storage/app_database.dart';
+import 'package:pdfapp/features/viewer/domain/auto_scroll_speed.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Root providers. The three below are **overridden in `main()`** with the values
@@ -445,6 +446,29 @@ class ShowReadingEstimatesNotifier extends Notifier<bool> {
     state = value;
     final prefs = ref.read(sharedPreferencesProvider);
     await prefs.setBool(AppConstants.prefShowReadingEstimates, value);
+  }
+}
+
+/// Reader: full-screen auto-scroll speed level (1 to 10).
+final autoScrollSpeedProvider = NotifierProvider<AutoScrollSpeedNotifier, int>(
+  AutoScrollSpeedNotifier.new,
+);
+
+class AutoScrollSpeedNotifier extends Notifier<int> {
+  @override
+  int build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    return AutoScrollSpeed.clampLevel(
+      prefs.getInt(AppConstants.prefAutoScrollSpeed) ??
+          AutoScrollSpeed.defaultLevel,
+    );
+  }
+
+  Future<void> set(int level) async {
+    final value = AutoScrollSpeed.clampLevel(level);
+    state = value;
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setInt(AppConstants.prefAutoScrollSpeed, value);
   }
 }
 

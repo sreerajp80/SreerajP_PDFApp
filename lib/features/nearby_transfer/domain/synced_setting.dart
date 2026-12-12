@@ -115,7 +115,11 @@ enum SyncedSetting {
       appFont => _intIn(value, 0, 3),
       textScale => _intIn(value, 0, 3),
       appLocale => _oneOf(value, const ['en', 'ml', 'sa']),
-      defaultPageLayout => _oneOf(value, const ['continuous', 'single_page']),
+      defaultPageLayout => _oneOf(value, const [
+        'auto',
+        'continuous',
+        'single_page',
+      ]),
       doubleTapZoom => _oneOf(value, const ['fit_width', 'zoom_200']),
       defaultPaperSize => _oneOf(value, const ['A4', 'Letter', 'Legal']),
       defaultPrintColorMode => _oneOf(value, const [

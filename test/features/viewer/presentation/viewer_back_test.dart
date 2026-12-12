@@ -2,6 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfapp/features/viewer/presentation/viewer_back.dart';
 
 void main() {
+  test('back leaves full screen first', () {
+    expect(
+      viewerBackStep(fullScreen: true, searching: false, annotating: false),
+      ViewerBackStep.leaveFullScreen,
+    );
+    expect(
+      viewerBackStep(fullScreen: true, searching: true, annotating: true),
+      ViewerBackStep.leaveFullScreen,
+    );
+  });
+
   test('back closes search first', () {
     expect(
       viewerBackStep(searching: true, annotating: false),

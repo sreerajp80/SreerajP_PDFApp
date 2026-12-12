@@ -452,7 +452,7 @@
   "titleReaderSettings": "റീഡറും വ്യൂവറും",
   "descReaderSettingsSubtitle": "വായനാ സ്ഥാനം, ലേഔട്ട്, സൂം, ഡിസ്പ്ലേ",
   "titleSaveLastPosition": "അവസാന വായനാ സ്ഥാനം ഓർക്കുക",
-  "descSaveLastPositionSubtitle": "തുറക്കുമ്പോൾ അവസാനമായി വായിച്ച പേജും സൂമും സ്വയം ക്രമീകരിക്കും",
+  "descSaveLastPositionSubtitle": "ഓരോ ഫയലും അവസാനം വായിച്ച പേജിൽ തുറക്കുക",
   "titleDefaultPageLayout": "സ്വതവേയുള്ള താൾ വിന്യാസം",
   "labelLayoutContinuous": "തുടർച്ചയായ സ്ക്രോൾ",
   "labelLayoutSinglePage": "ഒറ്റ താൾ",
@@ -460,7 +460,7 @@
   "labelZoomFitWidth": "വീതിക്ക് അനുയോജ്യമാക്കുക",
   "labelZoom200": "200% സൂം",
   "titleShowPageIndicator": "താൾ സൂചിക",
-  "descShowPageIndicatorSubtitle": "വായിക്കുമ്പോൾ സ്ക്രീനിൽ താൾ സംഖ്യ കാണിക്കുക",
+  "descShowPageIndicatorSubtitle": "പൂർണ്ണ സ്ക്രീനിൽ പേജ് നമ്പർ കാണിക്കുക",
   "titleInvertColors": "PDF നിറങ്ങൾ വിപരീതമാക്കുക",
   "descInvertColorsSubtitle": "രാത്രി വായനയ്ക്കായി ഡോക്യുമെന്റ് നിറങ്ങൾ മാറ്റുക",
   "titleTtsSettings": "ഉറക്കെ വായിക്കുക (TTS)",
@@ -1027,5 +1027,13 @@
   "bodyDiscardPageEdits": "താളുകളിൽ വരുത്തിയ മാറ്റങ്ങൾ ഇതുവരെ സൂക്ഷിച്ചിട്ടില്ല. ഇപ്പോൾ പുറത്തുപോയാൽ അവ നഷ്ടപ്പെടും.",
   "bodyDiscardSignature": "ഒപ്പ് ഇതുവരെ സൂക്ഷിച്ചിട്ടില്ല. ഇപ്പോൾ പുറത്തുപോയാൽ അത് നഷ്ടപ്പെടും.",
   "actionDiscard": "ഉപേക്ഷിക്കുക",
-  "actionKeepEditing": "തുടർന്ന് തിരുത്തുക"
+  "actionKeepEditing": "തുടർന്ന് തിരുത്തുക",
+  "actionFullScreen": "പൂർണ്ണ സ്ക്രീൻ",
+  "actionExitFullScreen": "പൂർണ്ണ സ്ക്രീൻ വിടുക",
+  "tooltipAutoScrollPlay": "സ്വയം സ്ക്രോൾ തുടങ്ങുക",
+  "tooltipAutoScrollPause": "സ്വയം സ്ക്രോൾ നിർത്തുക",
+  "tooltipAutoScrollFaster": "വേഗം കൂട്ടുക",
+  "tooltipAutoScrollSlower": "വേഗം കുറയ്ക്കുക",
+  "labelAutoScrollSpeed": "വേഗം {level}",
+  "errorAutoScrollSingleView": "സ്വയം സ്ക്രോൾ 'തുടർച്ചയായി', 'രണ്ട് പേജുകൾ' കാഴ്ചകളിൽ മാത്രമേ പ്രവർത്തിക്കൂ. ഉപയോഗിക്കാൻ കാഴ്ച രീതി മാറ്റുക."
 }

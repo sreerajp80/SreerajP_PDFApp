@@ -1508,7 +1508,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get descSaveLastPositionSubtitle =>
-      'തുറക്കുമ്പോൾ അവസാനമായി വായിച്ച പേജും സൂമും സ്വയം ക്രമീകരിക്കും';
+      'ഓരോ ഫയലും അവസാനം വായിച്ച പേജിൽ തുറക്കുക';
 
   @override
   String get titleDefaultPageLayout => 'സ്വതവേയുള്ള താൾ വിന്യാസം';
@@ -1533,7 +1533,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get descShowPageIndicatorSubtitle =>
-      'വായിക്കുമ്പോൾ സ്ക്രീനിൽ താൾ സംഖ്യ കാണിക്കുക';
+      'പൂർണ്ണ സ്ക്രീനിൽ പേജ് നമ്പർ കാണിക്കുക';
 
   @override
   String get titleInvertColors => 'PDF നിറങ്ങൾ വിപരീതമാക്കുക';
@@ -3496,4 +3496,31 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get actionKeepEditing => 'തുടർന്ന് തിരുത്തുക';
+
+  @override
+  String get actionFullScreen => 'പൂർണ്ണ സ്ക്രീൻ';
+
+  @override
+  String get actionExitFullScreen => 'പൂർണ്ണ സ്ക്രീൻ വിടുക';
+
+  @override
+  String get tooltipAutoScrollPlay => 'സ്വയം സ്ക്രോൾ തുടങ്ങുക';
+
+  @override
+  String get tooltipAutoScrollPause => 'സ്വയം സ്ക്രോൾ നിർത്തുക';
+
+  @override
+  String get tooltipAutoScrollFaster => 'വേഗം കൂട്ടുക';
+
+  @override
+  String get tooltipAutoScrollSlower => 'വേഗം കുറയ്ക്കുക';
+
+  @override
+  String labelAutoScrollSpeed(String level) {
+    return 'വേഗം $level';
+  }
+
+  @override
+  String get errorAutoScrollSingleView =>
+      'സ്വയം സ്ക്രോൾ \'തുടർച്ചയായി\', \'രണ്ട് പേജുകൾ\' കാഴ്ചകളിൽ മാത്രമേ പ്രവർത്തിക്കൂ. ഉപയോഗിക്കാൻ കാഴ്ച രീതി മാറ്റുക.';
 }

@@ -10,6 +10,7 @@ import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.system.Os
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -35,6 +36,7 @@ class MainActivity : FlutterActivity() {
 
     private val methodChannelName = "in.sreerajp.pdfapp/open"
     private val eventChannelName = "in.sreerajp.pdfapp/open_events"
+    private val screenChannelName = "in.sreerajp.pdfapp/screen"
 
     private var pendingPick: MethodChannel.Result? = null
     private var pendingPickMulti: MethodChannel.Result? = null
@@ -56,6 +58,23 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // Keeps the screen on while the reader auto-scrolls. Only a window flag:
+        // no permission, and it ends with the window.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, screenChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "keepScreenOn" -> {
+                        if (call.argument<Boolean>("on") == true) {
+                            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        } else {
+                            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        }
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, methodChannelName)
             .setMethodCallHandler { call, result ->

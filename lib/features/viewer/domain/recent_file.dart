@@ -46,6 +46,20 @@ class RecentFile {
     return value == null ? null : (value * 100).round();
   }
 
+  /// The same file with no reading position, for when the Reader setting
+  /// "Remember position" is off: no saved page, so no progress either.
+  RecentFile withoutPosition() => lastPage == null
+      ? this
+      : RecentFile(
+          fingerprint: fingerprint,
+          uri: uri,
+          displayName: displayName,
+          sizeBytes: sizeBytes,
+          lastOpenedAt: lastOpenedAt,
+          pageCount: pageCount,
+          filePath: filePath,
+        );
+
   factory RecentFile.fromRow(Map<String, Object?> row) => RecentFile(
     fingerprint: row['fingerprint']! as String,
     uri: row['uri']! as String,

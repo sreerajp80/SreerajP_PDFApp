@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show DisplayFeatureType;
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,7 @@ import 'package:pdfrx/pdfrx.dart' hide PdfDocumentRef;
 import 'package:pdfapp/app/config/providers.dart';
 import 'package:pdfapp/core/errors/app_exception.dart';
 import 'package:pdfapp/core/format/display_format.dart';
+import 'package:pdfapp/core/platform/screen_awake_channel.dart';
 import 'package:pdfapp/core/widgets/screen_snack_bars.dart';
 import 'package:pdfapp/app/routing/app_router.dart';
 import 'package:pdfapp/features/annotation/presentation/annotation_controller.dart';
@@ -45,13 +47,19 @@ import 'package:pdfapp/features/signature/domain/signature_status.dart';
 import 'package:pdfapp/features/signature/presentation/providers.dart';
 import 'package:pdfapp/features/signature/presentation/widgets/signature_detail_sheet.dart';
 import 'package:pdfapp/features/viewer/data/pdf_repository.dart';
+import 'package:pdfapp/features/viewer/domain/default_page_layout.dart';
+import 'package:pdfapp/features/viewer/domain/double_tap_zoom.dart';
 import 'package:pdfapp/features/viewer/domain/pdf_document_ref.dart';
 import 'package:pdfapp/features/viewer/domain/view_mode.dart';
+import 'package:pdfapp/features/viewer/presentation/auto_scroll_controller.dart';
 import 'package:pdfapp/features/viewer/presentation/providers.dart';
+import 'package:pdfapp/features/viewer/presentation/two_finger_tap_action.dart';
 import 'package:pdfapp/features/viewer/presentation/viewer_back.dart';
+import 'package:pdfapp/features/viewer/presentation/widgets/auto_scroll_strip.dart';
 import 'package:pdfapp/features/viewer/presentation/widgets/outline_drawer.dart';
 import 'package:pdfapp/features/viewer/presentation/widgets/page_jump_sheet.dart';
 import 'package:pdfapp/features/viewer/presentation/widgets/page_layouts.dart';
+import 'package:pdfapp/features/viewer/presentation/widgets/page_number_pill.dart';
 import 'package:pdfapp/features/viewer/presentation/widgets/password_prompt.dart';
 import 'package:pdfapp/features/viewer/presentation/widgets/pinch_zoom_wrapper.dart';
 import 'package:pdfapp/features/viewer/presentation/widgets/thumbnail_grid.dart';
@@ -100,7 +108,7 @@ class ViewerScreen extends ConsumerStatefulWidget {
 }
 
 class _ViewerScreenState extends ConsumerState<ViewerScreen>
-    with ScreenSnackBars<ViewerScreen> {
+    with ScreenSnackBars<ViewerScreen>, TickerProviderStateMixin {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _controller = PdfViewerController();
   final _viewerKey = GlobalKey();
@@ -181,6 +189,44 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
   /// Whether [ViewerScreen.startListening] has been acted on already.
   bool _autoListenHandled = false;
 
+  // --- Full screen and auto-scroll ---
+
+  /// Whether the reader shows only the pages (bars hidden).
+  bool _fullScreen = false;
+
+  /// Moves the pages up by themselves while playing. Full screen only.
+  late final AutoScrollController _autoScroll;
+
+  /// Whether the floating control strip is showing.
+  bool _stripVisible = true;
+  Timer? _stripTimer;
+
+  /// Whether the "Speed N" label is showing after a double tap.
+  bool _speedToastVisible = false;
+  Timer? _speedToastTimer;
+
+  /// When the last two-finger tap happened. pdfrx may also report one of its
+  /// fingers as a single tap; that one is ignored.
+  DateTime? _lastTwoFingerTap;
+
+  final _screenAwake = ScreenAwakeChannel();
+  bool _keptAwake = false;
+
+  /// Pauses auto-scroll when the app goes to the background.
+  late final AppLifecycleListener _lifecycle;
+
+  /// The zoom before the last double-tap zoom, so the next double tap can go
+  /// back to it.
+  double? _zoomBeforeDoubleTap;
+
+  /// The Reader setting "Remember position", read when the file opens. When
+  /// off, the last page is neither restored nor saved.
+  late final bool _rememberPosition;
+
+  /// Whether the full-screen "Page x of y" pill is showing.
+  bool _pagePillVisible = false;
+  Timer? _pagePillTimer;
+
   /// True when search / copy can honestly be offered.
   bool get _textUsable => _textQuality?.isUsable ?? false;
 
@@ -189,6 +235,15 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
     super.initState();
     _tts = ref.read(ttsServiceProvider);
     _recents = ref.read(recentFilesProvider.notifier);
+    _autoScroll = AutoScrollController(
+      vsync: this,
+      scrollBy: _scrollViewBy,
+      level: ref.read(autoScrollSpeedProvider),
+    )..addListener(_onAutoScrollChanged);
+    _lifecycle = AppLifecycleListener(onHide: _autoScroll.pause);
+    _rememberPosition = ref.read(rememberReadingPositionProvider);
+    // Night colours from Settings; the menu switch changes this file only.
+    _invert = ref.read(pdfInvertColorsProvider);
     // A zero-byte file has nothing to render.
     if (widget.docRef.sizeBytes == 0) {
       _viewMode = PdfViewMode.continuous;
@@ -201,13 +256,18 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
   }
 
   Future<void> _loadPosition() async {
-    final saved = await _repo.positionFor(widget.docRef.fingerprint);
+    // With "Remember position" off, saved pages are kept (turning it back on
+    // brings them back) but not used.
+    final saved = _rememberPosition
+        ? await _repo.positionFor(widget.docRef.fingerprint)
+        : null;
     if (!mounted) return;
+    final defaultMode = defaultViewModeFor(ref.read(defaultPageLayoutProvider));
     setState(() {
       // Large files open one page at a time unless the user chose otherwise.
       _viewMode =
           saved?.viewMode ??
-          (widget.docRef.isLarge ? PdfViewMode.single : PdfViewMode.continuous);
+          (widget.docRef.isLarge ? PdfViewMode.single : defaultMode);
       _initialPage = saved?.lastPage ?? 1;
       _currentPage = _initialPage;
       _positionLoaded = true;
@@ -217,6 +277,17 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
   @override
   void dispose() {
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    if (_fullScreen) {
+      unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+    }
+    _stripTimer?.cancel();
+    _speedToastTimer?.cancel();
+    _pagePillTimer?.cancel();
+    _lifecycle.dispose();
+    _autoScroll
+      ..removeListener(_onAutoScrollChanged)
+      ..dispose();
+    if (_keptAwake) unawaited(_screenAwake.keepOn(false));
     _saveTimer?.cancel();
     // Home refreshes its list as soon as this route is popped, which is
     // before dispose() runs. Reload it again once the last page is stored.
@@ -242,6 +313,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
   }
 
   void _flushSave({bool thenReloadHome = false}) {
+    if (!_rememberPosition) return;
     if (!_positionLoaded || _error != null || _pageCount == 0) return;
     // Fire-and-forget: leaving the screen must not block on the DB.
     unawaited(() async {
@@ -343,6 +415,8 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
 
   void _onPageChanged(int? pageNumber) {
     if (pageNumber == null) return;
+    // While auto-scroll plays, the pill shows only when the page changes.
+    if (pageNumber != _currentPage && _autoScroll.playing) _showPagePill();
     _currentPage = pageNumber;
     _velocityService?.onPageChanged(pageNumber, _pageCount);
     _scheduleSave();
@@ -622,6 +696,30 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
 
     _lastMatrix = _controller.value;
     _lastMatrixViewSize = currentSize;
+    // Moved by hand: show the page number while it moves.
+    if (!_autoScroll.playing || _autoScroll.held) _showPagePill();
+  }
+
+  /// Shows the full-screen "Page x of y" pill, and fades it 1.5 seconds after
+  /// the last call. Only in full screen, and only when the Reader setting
+  /// "Page indicator" is on.
+  void _showPagePill() {
+    if (!_fullScreen || !mounted || _pageCount == 0) return;
+    if (!ref.read(showPageIndicatorProvider)) return;
+    _pagePillTimer?.cancel();
+    _pagePillTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (mounted) setState(() => _pagePillVisible = false);
+    });
+    if (_pagePillVisible) return;
+    // pdfrx can report a move while it lays out; setState must wait then.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _fullScreen) setState(() => _pagePillVisible = true);
+      });
+    } else {
+      setState(() => _pagePillVisible = true);
+    }
   }
 
   // --- Annotation (Phase 5) ---
@@ -643,11 +741,16 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
   /// Back was held by this screen: close the open mode first (search, then
   /// annotate), so Back steps out one level at a time instead of leaving the
   /// PDF while the user is in the middle of something.
-  ViewerBackStep get _backStep =>
-      viewerBackStep(searching: _searching, annotating: _annotateMode);
+  ViewerBackStep get _backStep => viewerBackStep(
+    fullScreen: _fullScreen,
+    searching: _searching,
+    annotating: _annotateMode,
+  );
 
   void _onBackBlocked() {
     switch (_backStep) {
+      case ViewerBackStep.leaveFullScreen:
+        _exitFullScreen();
       case ViewerBackStep.closeSearch:
         unawaited(_closeSearch());
       case ViewerBackStep.leaveAnnotateMode:
@@ -655,6 +758,274 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
       case ViewerBackStep.leave:
         break;
     }
+  }
+
+  // --- Full screen and auto-scroll ---
+
+  /// Full screen is offered only when no other mode (search, annotate, read
+  /// aloud) is open, so their controls and gestures never clash.
+  bool get _canEnterFullScreen =>
+      _document != null && !_searching && !_annotateMode && !_ttsActive;
+
+  void _enterFullScreen() {
+    if (!_canEnterFullScreen) return;
+    setState(() {
+      _fullScreen = true;
+      _stripVisible = true;
+    });
+    // Sticky: a swipe from the edge shows the system bars for a moment.
+    unawaited(
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky),
+    );
+  }
+
+  void _exitFullScreen() {
+    _autoScroll
+      ..pause()
+      ..releaseAll();
+    _stripTimer?.cancel();
+    _speedToastTimer?.cancel();
+    _pagePillTimer?.cancel();
+    setState(() {
+      _fullScreen = false;
+      _speedToastVisible = false;
+      _pagePillVisible = false;
+    });
+    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+    _updateScreenAwake();
+  }
+
+  /// Moves the view down by [dy] screen pixels. pdfrx clamps the matrix at
+  /// the end of the document, so "did not move" means the end was reached.
+  bool _scrollViewBy(double dy) {
+    if (!_controller.isReady) return false;
+    final current = _controller.value;
+    final before = current.storage[13];
+    final next = current.clone()..setEntry(1, 3, before - dy);
+    _controller.value = next;
+    return (before - _controller.value.storage[13]).abs() > 0.01;
+  }
+
+  void _onAutoScrollChanged() {
+    if (!mounted) return;
+    // When it stops by itself (end of document), show the controls again.
+    if (!_autoScroll.playing && _fullScreen) {
+      _stripTimer?.cancel();
+      _stripVisible = true;
+    }
+    _updateScreenAwake();
+    setState(() {});
+  }
+
+  /// Keeps the screen on only while auto-scroll is playing in full screen.
+  void _updateScreenAwake() {
+    final wanted = _fullScreen && _autoScroll.playing;
+    if (wanted == _keptAwake) return;
+    _keptAwake = wanted;
+    unawaited(_screenAwake.keepOn(wanted));
+  }
+
+  void _toggleAutoScroll() {
+    if (!_fullScreen) return;
+    if (!_autoScroll.playing && _viewMode == PdfViewMode.single) {
+      // Pages move side to side here; smooth sideways scrolling is hard to
+      // read. Say why instead of doing nothing.
+      showScreenSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).errorAutoScrollSingleView),
+        ),
+      );
+      return;
+    }
+    _autoScroll.toggle();
+    if (_autoScroll.playing) {
+      _scheduleStripHide();
+    }
+  }
+
+  void _onTwoFingerTap() {
+    // Noted first, so the double tap pdfrx reports for the same two fingers
+    // is skipped (it would zoom, or change the speed).
+    _lastTwoFingerTap = DateTime.now();
+    switch (twoFingerTapAction(
+      fullScreen: _fullScreen,
+      canEnterFullScreen: _canEnterFullScreen,
+      singlePageView: _viewMode == PdfViewMode.single,
+    )) {
+      case TwoFingerTapAction.toggle:
+        _toggleAutoScroll();
+      case TwoFingerTapAction.enterAndPlay:
+        _enterFullScreen();
+        _toggleAutoScroll();
+      case TwoFingerTapAction.explainSinglePage:
+        showScreenSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).errorAutoScrollSingleView,
+            ),
+          ),
+        );
+      case TwoFingerTapAction.ignore:
+        break;
+    }
+  }
+
+  /// True for a tap or double tap pdfrx reports from the fingers of a
+  /// two-finger tap.
+  bool get _justTwoFingerTapped {
+    final last = _lastTwoFingerTap;
+    return last != null &&
+        DateTime.now().difference(last) < const Duration(milliseconds: 600);
+  }
+
+  /// Hides the control strip a few seconds after the last touch, while
+  /// playing, so it does not cover the text.
+  void _scheduleStripHide() {
+    _stripTimer?.cancel();
+    if (!_autoScroll.playing) return;
+    _stripTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted && _autoScroll.playing) {
+        setState(() => _stripVisible = false);
+      }
+    });
+  }
+
+  /// A finger on the page stops the movement until it lifts.
+  void _onPointerCountChanged(int count) {
+    if (count > 0) {
+      if (!_autoScroll.held) _autoScroll.hold();
+    } else {
+      _autoScroll.releaseAll();
+      if (_stripVisible) _scheduleStripHide();
+    }
+  }
+
+  void _changeAutoScrollSpeed({required bool faster}) {
+    if (faster) {
+      _autoScroll.faster();
+    } else {
+      _autoScroll.slower();
+    }
+    unawaited(
+      ref.read(autoScrollSpeedProvider.notifier).set(_autoScroll.level),
+    );
+    _speedToastTimer?.cancel();
+    setState(() => _speedToastVisible = true);
+    _speedToastTimer = Timer(const Duration(seconds: 1), () {
+      if (mounted) setState(() => _speedToastVisible = false);
+    });
+    if (_stripVisible) _scheduleStripHide();
+  }
+
+  /// In full screen, a single tap shows or hides the controls, and a double
+  /// tap changes the speed: top half faster, bottom half slower. In the
+  /// normal reader, a double tap zooms as the "Double-tap zoom" setting says.
+  bool _onGeneralTap(
+    BuildContext context,
+    PdfViewerController controller,
+    PdfViewerGeneralTapHandlerDetails details,
+  ) {
+    final justTwoFingerTapped = _justTwoFingerTapped;
+    if (!_fullScreen) {
+      if (details.type != PdfViewerGeneralTapType.doubleTap) return false;
+      // Two fingers reach pdfrx as a double tap: never zoom for them.
+      if (!justTwoFingerTapped) {
+        _doubleTapZoom(controller, details.documentPosition);
+      }
+      return true;
+    }
+    switch (details.type) {
+      case PdfViewerGeneralTapType.tap:
+        if (justTwoFingerTapped) return true;
+        setState(() => _stripVisible = !_stripVisible);
+        if (_stripVisible) _scheduleStripHide();
+        return true;
+      case PdfViewerGeneralTapType.doubleTap:
+        if (justTwoFingerTapped) return true;
+        final height = controller.isReady ? controller.viewSize.height : 0.0;
+        _changeAutoScrollSpeed(faster: details.localPosition.dy < height / 2);
+        return true;
+      case PdfViewerGeneralTapType.longPress:
+      case PdfViewerGeneralTapType.secondaryTap:
+        return false;
+    }
+  }
+
+  /// Zooms to the setting's target, or back to the zoom before the last
+  /// double tap. Off in annotate mode, so a double tap with a pen tool does
+  /// not jump the page. The setting is read now, so a change in Settings
+  /// works without reopening the file.
+  void _doubleTapZoom(PdfViewerController controller, Offset position) {
+    if (_annotateMode || !controller.isReady) return;
+    final step = doubleTapZoomStep(
+      mode: DoubleTapZoomMode.fromStorage(ref.read(doubleTapZoomProvider)),
+      currentZoom: controller.currentZoom,
+      fitWidthZoom: controller.coverScale,
+      savedZoom: _zoomBeforeDoubleTap,
+    );
+    _zoomBeforeDoubleTap = step.savedZoom;
+    unawaited(controller.setZoom(position, step.zoom));
+  }
+
+  /// The pages with the floating controls on top, for full screen.
+  Widget _buildFullScreenBody(ThemeData theme) {
+    return Stack(
+      children: [
+        Positioned.fill(child: _buildBody(theme)),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Center(
+                child: PageNumberPill(
+                  visible: _pagePillVisible,
+                  text: AppLocalizations.of(context)
+                      .descPageOfPages(_currentPage, _pageCount),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Center(
+          child: AutoScrollSpeedToast(
+            visible: _speedToastVisible,
+            level: _autoScroll.level,
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Center(
+                child: IgnorePointer(
+                  ignoring: !_stripVisible,
+                  child: AnimatedOpacity(
+                    opacity: _stripVisible ? 1 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: AutoScrollStrip(
+                      playing: _autoScroll.playing,
+                      level: _autoScroll.level,
+                      onPlayPause: _toggleAutoScroll,
+                      onSlower: () => _changeAutoScrollSpeed(faster: false),
+                      onFaster: () => _changeAutoScrollSpeed(faster: true),
+                      onExit: _exitFullScreen,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   void _toggleAnnotateMode() {
@@ -1163,7 +1534,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
         resizeToAvoidBottomInset: false,
         // While searching, the search bar sits at the top of the body instead
         // (see _buildSearchHeader), so it can be as tall as it needs.
-        appBar: _searching
+        appBar: _searching || _fullScreen
             ? null
             : AppBar(
                 title: Text(
@@ -1181,41 +1552,45 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
                 controller: _controller,
                 onNavigate: () => Navigator.of(context).pop(),
               ),
-        bottomNavigationBar: _error != null ? null : _buildBottomBar(l10n),
-        body: Column(
-          children: [
-            if (_searching && _search != null) _buildSearchHeader(theme),
-            if (_showNotice)
-              TextQualityNotice(
-                quality: _textQuality!,
-                onDismiss: () => setState(() => _noticeDismissed = true),
+        bottomNavigationBar: _error != null || _fullScreen
+            ? null
+            : _buildBottomBar(l10n),
+        body: _fullScreen
+            ? _buildFullScreenBody(theme)
+            : Column(
+                children: [
+                  if (_searching && _search != null) _buildSearchHeader(theme),
+                  if (_showNotice)
+                    TextQualityNotice(
+                      quality: _textQuality!,
+                      onDismiss: () => setState(() => _noticeDismissed = true),
+                    ),
+                  if (_showAnnotationNotice)
+                    AnnotationOverlayNotice(
+                      onDismiss: () =>
+                          setState(() => _annotationNoticeDismissed = true),
+                    ),
+                  if (_annotateMode && _annotate != null)
+                    AnnotationToolbar(
+                      controller: _annotate!,
+                      textMarkupEnabled: _textUsable,
+                      onExport: () => unawaited(_exportAnnotations()),
+                      onClearAll: () => unawaited(_confirmClearAll()),
+                      onTextMarkupBlocked: _explainNoTextMarkup,
+                    ),
+                  Expanded(child: _buildBody(theme)),
+                  if (_searching && _search != null)
+                    ListenableBuilder(
+                      listenable: _search!,
+                      builder: (context, _) => SearchMatchRuler(
+                        state: _search!.state,
+                        pageCount: _pageCount,
+                        currentPage: _currentPage,
+                        onPageSelected: _selectRulerPage,
+                      ),
+                    ),
+                ],
               ),
-            if (_showAnnotationNotice)
-              AnnotationOverlayNotice(
-                onDismiss: () =>
-                    setState(() => _annotationNoticeDismissed = true),
-              ),
-            if (_annotateMode && _annotate != null)
-              AnnotationToolbar(
-                controller: _annotate!,
-                textMarkupEnabled: _textUsable,
-                onExport: () => unawaited(_exportAnnotations()),
-                onClearAll: () => unawaited(_confirmClearAll()),
-                onTextMarkupBlocked: _explainNoTextMarkup,
-              ),
-            Expanded(child: _buildBody(theme)),
-            if (_searching && _search != null)
-              ListenableBuilder(
-                listenable: _search!,
-                builder: (context, _) => SearchMatchRuler(
-                  state: _search!.state,
-                  pageCount: _pageCount,
-                  currentPage: _currentPage,
-                  onPageSelected: _selectRulerPage,
-                ),
-              ),
-          ],
-        ),
       ),
     );
   }
@@ -1321,6 +1696,7 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
         ),
         onViewerReady: _onViewerReady,
         onPageChanged: _onPageChanged,
+        onGeneralTap: _onGeneralTap,
         errorBannerBuilder: _errorBanner,
         // Disable pdfrx's built-in scale gesture. PinchZoomWrapper handles
         // all pinch-to-zoom using raw pointer events instead — this avoids
@@ -1347,6 +1723,9 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
     final wrapped = PinchZoomWrapper(
       key: _viewerKey,
       controller: _controller,
+      // Also in the normal reader: there it starts full-screen auto-scroll.
+      onTwoFingerTap: _onTwoFingerTap,
+      onPointerCountChanged: _fullScreen ? _onPointerCountChanged : null,
       child: viewer,
     );
 
@@ -1404,16 +1783,15 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
               },
       ),
       IconButton(
-        icon: Icon(_annotateMode ? Icons.edit : Icons.edit_outlined),
-        tooltip: l10n.actionAnnotate,
-        isSelected: _annotateMode,
-        onPressed: _document == null ? null : _toggleAnnotateMode,
+        icon: const Icon(Icons.visibility_outlined),
+        tooltip: l10n.tooltipViewMode,
+        onPressed: _showViewModeDialog,
       ),
       PopupMenuButton<_ViewerMenu>(
         tooltip: l10n.tooltipMenu,
         onSelected: (item) => switch (item) {
+          _ViewerMenu.annotate => _toggleAnnotateMode(),
           _ViewerMenu.invertColors => _toggleInvert(),
-          _ViewerMenu.viewMode => _showViewModeDialog(),
           _ViewerMenu.pageFit => _showPageFitDialog(),
           _ViewerMenu.screenOrientation => _showScreenOrientationDialog(),
           _ViewerMenu.thumbnails => _showThumbnails(),
@@ -1430,6 +1808,21 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
           _ViewerMenu.settings => context.pushNamed(AppRoute.settings.name),
         },
         itemBuilder: (context) => [
+          // The icon shows the state: filled while annotate mode is on.
+          PopupMenuItem(
+            value: _ViewerMenu.annotate,
+            enabled: _document != null,
+            child: Row(
+              children: [
+                Icon(
+                  _annotateMode ? Icons.edit : Icons.edit_outlined,
+                  size: 18,
+                ),
+                const SizedBox(width: 12),
+                Text(l10n.actionAnnotate),
+              ],
+            ),
+          ),
           PopupMenuItem(
             value: _ViewerMenu.invertColors,
             child: Row(
@@ -1440,16 +1833,6 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
                 ),
                 const SizedBox(width: 12),
                 Text(l10n.labelInvertColors),
-              ],
-            ),
-          ),
-          PopupMenuItem(
-            value: _ViewerMenu.viewMode,
-            child: Row(
-              children: [
-                const Icon(Icons.visibility_outlined, size: 18),
-                const SizedBox(width: 12),
-                Text(l10n.tooltipViewMode),
               ],
             ),
           ),
@@ -1802,6 +2185,11 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
             tooltip: l10n.labelResetZoom,
             onPressed: _document == null ? null : _resetZoom,
           ),
+          IconButton(
+            icon: const Icon(Icons.fullscreen),
+            tooltip: l10n.actionFullScreen,
+            onPressed: _canEnterFullScreen ? _enterFullScreen : null,
+          ),
           Expanded(
             child: Center(
               child: TextButton(
@@ -2052,8 +2440,8 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen>
 }
 
 enum _ViewerMenu {
+  annotate,
   invertColors,
-  viewMode,
   pageFit,
   screenOrientation,
   thumbnails,

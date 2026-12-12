@@ -957,7 +957,7 @@
   "@descReaderSettingsSubtitle": { "description": "Subtitle of Reader settings card" },
   "titleSaveLastPosition": "Remember position",
   "@titleSaveLastPosition": { "description": "Title for saving reading position" },
-  "descSaveLastPositionSubtitle": "Automatically resume from the last viewed page and zoom level",
+  "descSaveLastPositionSubtitle": "Open each file at the page where you left it",
   "@descSaveLastPositionSubtitle": { "description": "Subtitle for saving reading position" },
   "titleDefaultPageLayout": "Default Page Layout",
   "@titleDefaultPageLayout": { "description": "Title for default page layout setting" },
@@ -973,7 +973,7 @@
   "@labelZoom200": { "description": "200% zoom option" },
   "titleShowPageIndicator": "Page indicator",
   "@titleShowPageIndicator": { "description": "Title for page indicator toggle" },
-  "descShowPageIndicatorSubtitle": "Display page indicator pill overlay while reading",
+  "descShowPageIndicatorSubtitle": "Show the page number in full screen",
   "@descShowPageIndicatorSubtitle": { "description": "Subtitle for page indicator toggle" },
   "titleInvertColors": "Invert PDF Colors",
   "@titleInvertColors": { "description": "Title for PDF color inversion" },
@@ -2182,5 +2182,24 @@
   "actionDiscard": "Discard",
   "@actionDiscard": {"description": "Button: throw away unsaved changes and leave the screen"},
   "actionKeepEditing": "Keep editing",
-  "@actionKeepEditing": {"description": "Button: stay on the screen and keep the unsaved changes"}
+  "@actionKeepEditing": {"description": "Button: stay on the screen and keep the unsaved changes"},
+  "actionFullScreen": "Full screen",
+  "@actionFullScreen": {"description": "Reader menu item: hide the bars and show only the pages"},
+  "actionExitFullScreen": "Exit full screen",
+  "@actionExitFullScreen": {"description": "Button: leave full-screen reading"},
+  "tooltipAutoScrollPlay": "Start auto-scroll",
+  "@tooltipAutoScrollPlay": {"description": "Button in full screen: start moving the pages up by themselves"},
+  "tooltipAutoScrollPause": "Pause auto-scroll",
+  "@tooltipAutoScrollPause": {"description": "Button in full screen: stop the automatic page movement"},
+  "tooltipAutoScrollFaster": "Scroll faster",
+  "@tooltipAutoScrollFaster": {"description": "Button in full screen: make auto-scroll faster"},
+  "tooltipAutoScrollSlower": "Scroll slower",
+  "@tooltipAutoScrollSlower": {"description": "Button in full screen: make auto-scroll slower"},
+  "labelAutoScrollSpeed": "Speed {level}",
+  "@labelAutoScrollSpeed": {
+    "description": "The auto-scroll speed level, 1 to 10. level is an already formatted number.",
+    "placeholders": { "level": { "type": "String", "example": "4" } }
+  },
+  "errorAutoScrollSingleView": "Auto-scroll works in the Continuous or Two pages view. Change the view mode to use it.",
+  "@errorAutoScrollSingleView": {"description": "Why auto-scroll cannot start in the single-page (side to side) view"}
 }

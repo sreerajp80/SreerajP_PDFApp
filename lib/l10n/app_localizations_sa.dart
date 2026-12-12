@@ -1509,7 +1509,7 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get descSaveLastPositionSubtitle =>
-      'उद्घाटने अन्तिमवारं दृष्टं पृष्ठं विस्तारं च स्वयमेवानुसरति';
+      'प्रत्येकं सञ्चिका अन्तिमवारं पठिते पृष्ठे उद्घाट्यताम्';
 
   @override
   String get titleDefaultPageLayout => 'मूलभूतपृष्ठविन्यासः';
@@ -1534,7 +1534,7 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get descShowPageIndicatorSubtitle =>
-      'पठनसमये पटलोपरि पृष्ठसङ्ख्यागुटिकां दर्शयतु';
+      'पूर्णपटे पृष्ठसङ्ख्या दर्श्यताम्';
 
   @override
   String get titleInvertColors => 'PDF वर्णा विपरीताः क्रियन्ताम्';
@@ -3491,4 +3491,31 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get actionKeepEditing => 'सम्पादनं क्रियताम्';
+
+  @override
+  String get actionFullScreen => 'पूर्णपटदर्शनम्';
+
+  @override
+  String get actionExitFullScreen => 'पूर्णपटात् निर्गम्यताम्';
+
+  @override
+  String get tooltipAutoScrollPlay => 'स्वयंसरणम् आरभ्यताम्';
+
+  @override
+  String get tooltipAutoScrollPause => 'स्वयंसरणं विरम्यताम्';
+
+  @override
+  String get tooltipAutoScrollFaster => 'वेगः वर्ध्यताम्';
+
+  @override
+  String get tooltipAutoScrollSlower => 'वेगः ह्रस्यताम्';
+
+  @override
+  String labelAutoScrollSpeed(String level) {
+    return 'वेगः $level';
+  }
+
+  @override
+  String get errorAutoScrollSingleView =>
+      'स्वयंसरणं \'निरन्तरम्\' \'द्विपृष्ठम्\' इति दर्शनयोः एव प्रवर्तते। तदर्थं दर्शनरीतिः परिवर्त्यताम्।';
 }

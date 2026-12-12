@@ -56,7 +56,9 @@ a feature, so you know what already exists.
 - **Reading Velocity & Time Estimates**: Real-time reading speed tracking (words per minute and seconds per page) calculating remaining reading time for the active chapter (derived from the document outline) and the total document. Configurable via Reader Settings.
 - **Thumbnail Grid Navigation**: Tap-to-jump thumbnail grid panel for quickly scanning and jumping to any page, separate from the page-viewing modes.
 - **Smooth Pinch-to-Zoom & Scale Preservation**: Interactive gesture transformation with zoom scale preservation across device orientation changes and window resizes. A "Reset Zoom" control returns the page to its default scale.
-- **Double-Tap Zoom**: Configurable double-tap action in Reader Settings (toggle between Fit to Width and 200% Zoom).
+- **Full Screen & Auto-Scroll**: The Full screen button in the reader's bottom bar (next to Reset zoom) hides the app bar, the bottom bar and the Android system bars (Back or the Exit button leaves). A floating strip has Play/Pause, slower (−), the speed level (1–10, saved for next time), faster (+) and Exit; a single tap shows or hides it, and it hides itself while playing. Gestures: two-finger tap plays or pauses; in the normal reader, a two-finger tap goes to full screen and starts auto-scroll at once (it never zooms; it does nothing while search, annotate or read aloud is open); one-finger double tap on the top half is faster, on the bottom half slower (a short "Speed N" label confirms it). A finger on the page holds the movement until it lifts, pinch zoom still works, and scrolling stops by itself at the end of the document. The screen stays on only while playing. In the Single page (side-to-side) view, Play (or a two-finger tap) explains that auto-scroll needs the Continuous or Two pages view.
+- **Reader toolbar**: The app bar has Search, Read aloud, View mode and the ⋮ menu. Annotate is the first item in the ⋮ menu (its pencil icon is filled while annotate mode is on; choose it again or press Back to leave).
+- **Double-Tap Zoom**: In the normal reader, a double tap zooms as set in Reader Settings: Fit to Width, or Zoom to 200% centred on the tapped spot (zoom 2.0, the same scale "Reset zoom" calls 100%). A second double tap goes back to the zoom you had before. Only a one-finger double tap zooms. Off in annotate mode; in full screen, double tap changes the auto-scroll speed instead.
 - **Large File Safeguard**: Very large PDFs automatically open in single-page mode (rather than continuous scroll) with an on-screen warning, to keep rendering smooth.
 - **Invert Colors Toggle**: Option to invert page colors for comfortable night reading, separate from reading themes.
 - **Document Outline / Table of Contents (TOC)**: Drawer navigation parsing document bookmark hierarchies for direct section jumping.
@@ -193,7 +195,13 @@ a feature, so you know what already exists.
 - **Comprehensive Settings Architecture (10 Dedicated Hubs)**:
   1. **Appearance**: Theme Mode, Typography, and Accent Color configuration.
   2. **Language**: System Default, English, and Malayalam selection.
-  3. **Reader Preferences**: Remember last-read position, page number indicator, reading time estimates, inverted colors, default layout (Auto, Continuous, Single Page), and double-tap zoom behavior.
+  3. **Reader Preferences**, all used by the reader:
+     - **Remember position**: open each file at the page where you left it. When off, files open at page 1, no page is saved, and Home shows no Continue reading card or "% read" (pages saved earlier are kept and come back when it is turned on again).
+     - **Page indicator**: a "Page x of y" pill in full screen while the page moves; it fades 1.5 s after it stops (with auto-scroll, it shows when the page changes).
+     - **Reading time estimates**.
+     - **Invert PDF Colors**: files open in night colours; the reader menu switch changes it for one file only.
+     - **Default Page Layout** (Auto, Continuous, Single Page): used for a file that has no view mode of its own yet. Very large files still open in Single page.
+     - **Double-tap zoom** behaviour.
   4. **Read Aloud (TTS)**: Malayalam voice toggle, voice installer helper, auto-scroll toggle, speech rate slider, pitch slider, and sentence pause slider.
   5. **Virtual PDF Printer**: Virtual printer enable/disable toggle, default paper size (A4, Letter, Legal), color mode (Color, Grayscale, Monochrome), default orientation (Auto, Portrait, Landscape), and printer cache cleaner.
   6. **Storage & Privacy**: Remember recent files toggle, bulk "Clear recent files" action, temporary cache cleaner, and "Delete all data" (removes recents, reading positions, marks, trusted certificates, settings, cached and printed files, and saved file permissions — never the user's own PDFs).

@@ -54,13 +54,32 @@ final recentFilesProvider =
 
 class RecentFilesNotifier extends AsyncNotifier<List<RecentFile>> {
   @override
-  Future<List<RecentFile>> build() =>
-      ref.watch(pdfRepositoryProvider).recents();
+  Future<List<RecentFile>> build() {
+    // Watched, so turning "Remember position" on or off redraws Home.
+    final remember = ref.watch(rememberReadingPositionProvider);
+    return _load(ref.watch(pdfRepositoryProvider), remember: remember);
+  }
+
+  /// The recent files. With "Remember position" off, saved pages are left
+  /// out (but kept in the database), so Home shows no Continue reading card
+  /// and no progress that the reader would not honour.
+  static Future<List<RecentFile>> _load(
+    PdfRepository repo, {
+    required bool remember,
+  }) async {
+    final files = await repo.recents();
+    return remember ? files : [for (final f in files) f.withoutPosition()];
+  }
+
+  Future<List<RecentFile>> _reload() => _load(
+    ref.read(pdfRepositoryProvider),
+    remember: ref.read(rememberReadingPositionProvider),
+  );
 
   /// Reload from the database (call after a file is opened).
   Future<void> refresh() async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(ref.read(pdfRepositoryProvider).recents);
+    state = await AsyncValue.guard(_reload);
     ref.invalidate(recentThumbnailProvider);
   }
 
@@ -68,9 +87,7 @@ class RecentFilesNotifier extends AsyncNotifier<List<RecentFile>> {
   /// loading state in between). The viewer calls this once its last reading
   /// position is saved, which can be after Home has already refreshed.
   Future<void> reloadQuietly() async {
-    final next = await AsyncValue.guard(
-      ref.read(pdfRepositoryProvider).recents,
-    );
+    final next = await AsyncValue.guard(_reload);
     if (!ref.mounted) return;
     state = next;
     ref.invalidate(recentThumbnailProvider);
